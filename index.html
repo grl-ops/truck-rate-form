@@ -38,7 +38,7 @@
     .table-head-title { font-size: 13.5px; font-weight: 700; color: #0f4c81; }
     .table-head-hint { font-size: 11px; color: #64748b; }
     .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-    .entry-table { width: 100%; border-collapse: collapse; min-width: 960px; }
+    .entry-table { width: 100%; border-collapse: collapse; min-width: 1180px; }
     .entry-table thead th { background: #1e3a5f; color: #fff; font-size: 12px; font-weight: 700; padding: 9px 7px; text-align: left; border-right: 1px solid rgba(255,255,255,0.16); white-space: nowrap; }
     .entry-table thead th:last-child { border-right: none; text-align: center; }
     .entry-table thead th.c { text-align: center; }
@@ -95,7 +95,7 @@
 <body>
 
 <div class="header">
-  <h2>Daily Truck Rate Submission (v2.2)</h2>
+  <h2>Daily Truck Rate Submission (v2.3)</h2>
   <p>Chittagong / Khulna, BADC / BCIC — Market, Contractor ও Sundry Bill রেট + PDF Statement</p>
 </div>
 
@@ -175,12 +175,12 @@
 
       <div class="grid-2">
         <div>
-          <label>Loading Point (হাতে লিখুন)</label>
-          <input type="text" id="loadingPoint" placeholder="যেমন: Noapara, Patenga, Ashuganj" oninput="autoMatchSundryLoadingPoint()">
+          <label>Default Loading Point <span class="sub-hint">(নতুন রো-তে অটো বসবে)</span></label>
+          <input type="text" id="loadingPoint" placeholder="যেমন: Noapara, Patenga, Ashuganj" oninput="onDefaultLoadingPointInput()">
         </div>
         <div>
-          <label>Sundry Loading Point <span class="sub-hint">(Data Entry ম্যাচিং)</span></label>
-          <input type="text" id="sundryLoadingPoint" list="sundryLoadingOptions" placeholder="তালিকা থেকে সিলেক্ট বা অটো-ম্যাচ">
+          <label>Default Sundry Loading Point <span class="sub-hint">(Data Entry ম্যাচিং)</span></label>
+          <input type="text" id="sundryLoadingPoint" list="sundryLoadingOptions" placeholder="তালিকা থেকে সিলেক্ট বা অটো-ম্যাচ" oninput="onDefaultSundryLoadingPointInput()">
         </div>
       </div>
 
@@ -226,7 +226,7 @@
 
 <div class="footer-bar">
   <div class="count-text" id="entryCounter">প্রস্তুত এন্ট্রি: 0টি</div>
-  <button type="button" class="submit-btn" id="submitBtn" onclick="submitAll()">Submit &amp; Download PDF</button>
+  <button type="button" class="submit-btn" id="submitBtn" onclick="submitAll()">Submit &amp; Download 2 PDFs</button>
 </div>
 
 <script>
@@ -597,6 +597,45 @@
     if (matched) slpEl.value = matched;
   }
 
+  function onDefaultLoadingPointInput() {
+    autoMatchSundryLoadingPoint();
+    const defLp = document.getElementById('loadingPoint').value.trim();
+    const defSlp = document.getElementById('sundryLoadingPoint').value.trim();
+    document.querySelectorAll('#entriesTbody .entry-row').forEach(row => {
+      const rowLp = row.querySelector('.row-lp');
+      const rowSlp = row.querySelector('.row-slp');
+      if (rowLp && !rowLp.value.trim() && defLp) {
+        rowLp.value = defLp;
+        if (rowSlp && !rowSlp.value.trim() && defSlp) {
+          rowSlp.value = defSlp;
+        } else if (rowSlp && !rowSlp.value.trim()) {
+          autoMatchRowSundryLoadingPoint(rowLp);
+        }
+      }
+    });
+  }
+
+  function onDefaultSundryLoadingPointInput() {
+    const defSlp = document.getElementById('sundryLoadingPoint').value.trim();
+    if (!defSlp) return;
+    document.querySelectorAll('#entriesTbody .entry-row').forEach(row => {
+      const rowSlp = row.querySelector('.row-slp');
+      if (rowSlp && !rowSlp.value.trim()) {
+        rowSlp.value = defSlp;
+      }
+    });
+  }
+
+  function autoMatchRowSundryLoadingPoint(el) {
+    const row = el.closest('.entry-row');
+    if (!row) return;
+    const lpVal = el.value.trim();
+    const slpInput = row.querySelector('.row-slp');
+    if (!lpVal || !slpInput) return;
+    const matched = findBestMatch(lpVal, SUNDRY_LOADING_LIST);
+    if (matched) slpInput.value = matched;
+  }
+
   function populateDMYDropdowns() {
     const daySel = document.getElementById('dayInput');
     for (let i = 1; i <= 31; i++) {
@@ -666,7 +705,9 @@
           '<table class="entry-table">' +
             '<thead>' +
               '<tr>' +
-                '<th class="c" style="width:38px;">#</th>' +
+                <th class="c" style="width:38px;">#</th>' +
+                '<th style="min-width:125px;">Loading Point</th>' +
+                '<th style="min-width:135px;">Sundry Loading Pt</th>' +
                 '<th id="locColHeader" style="min-width:215px;">Location (' + escHtml(zone) + ')</th>' +
                 '<th style="min-width:175px;">Sundry Godown</th>' +
                 '<th style="min-width:195px;">Contractor Name</th>' +
@@ -765,6 +806,12 @@
 
     tr.innerHTML =
       '<td class="sl-cell"><span class="row-sl"></span></td>' +
+      '<td>' +
+        '<input type="text" class="row-lp" placeholder="যেমন: Noapara" value="' + escHtml(document.getElementById('loadingPoint') ? document.getElementById('loadingPoint').value.trim() : '') + '" oninput="autoMatchRowSundryLoadingPoint(this); updateCounter();">' +
+      '</td>' +
+      '<td>' +
+        '<input type="text" class="row-slp" list="sundryLoadingOptions" placeholder="Sundry Loading" value="' + escHtml(document.getElementById('sundryLoadingPoint') ? document.getElementById('sundryLoadingPoint').value.trim() : '') + '">' +
+      '</td>' +
       '<td class="loc-field">' +
         '<div class="cell-inline">' +
           '<select class="loc-select" onchange="handleLocationSelect(this)">' + buildLocationOptions(zone) + '</select>' +
@@ -890,6 +937,11 @@
     const rows = document.querySelectorAll('#entriesTbody .entry-row');
     if (rows.length <= 1) {
       const row = btn.closest('.entry-row');
+      const rowLpInp = row.querySelector('.row-lp');
+      if (rowLpInp) rowLpInp.value = (document.getElementById('loadingPoint') && document.getElementById('loadingPoint').value.trim()) || '';
+      if (rowLpInp) rowLpInp.classList.remove('needs-fill');
+      const rowSlpInp = row.querySelector('.row-slp');
+      if (rowSlpInp) rowSlpInp.value = (document.getElementById('sundryLoadingPoint') && document.getElementById('sundryLoadingPoint').value.trim()) || '';
       row.querySelector('.loc-select').selectedIndex = 0;
       row.querySelector('.loc-select').classList.remove('needs-fill');
       const manLoc = row.querySelector('.loc-manual');
@@ -1084,7 +1136,6 @@
     const defaultUnit        = document.getElementById('defaultUnit').value;
 
     if (!day || !month || !year) { showMsg('দয়া করে D, M এবং Year ঠিকমতো দিন।', false); return; }
-    if (!loadingPoint) { showMsg('দয়া করে Loading Point লিখুন।', false); return; }
     if (!submittedBy) { showMsg('দয়া করে ড্রপডাউন থেকে আপনার নাম সিলেক্ট করুন।', false); return; }
     if (signaturePaths.length === 0) { showMsg('অনুগ্রহ করে নিচের বক্সে ডিজিটাল স্বাক্ষর দিন।', false); return; }
 
@@ -1093,10 +1144,14 @@
     localStorage.setItem('truckRateEmployeeName', submittedBy);
 
     const entries = [];
+    let missingRowLp = false;
     document.querySelectorAll('#entriesTbody .entry-row').forEach(row => {
       const selLoc = row.querySelector('.loc-select').value;
       const manLoc = row.querySelector('.loc-manual').value.trim();
       const locationName = (selLoc === '__MANUAL__' || manLoc !== '') ? manLoc : selLoc;
+      const rowLpInput = row.querySelector('.row-lp');
+      const rowLp = (rowLpInput ? rowLpInput.value.trim() : '') || loadingPoint;
+      const rowSlp = (row.querySelector('.row-slp') ? row.querySelector('.row-slp').value.trim() : '') || sundryLoadingPoint;
 
       const sundryGodown = row.querySelector('.sundry-godown').value.trim();
 
@@ -1109,7 +1164,13 @@
       const remarks = row.querySelector('.remarks').value.trim();
 
       if (locationName && (mRate !== '' || cRate !== '')) {
+        if (!rowLp) {
+          missingRowLp = true;
+          if (rowLpInput) rowLpInput.classList.add('needs-fill');
+        }
         entries.push({
+          loadingPoint: rowLp,
+          sundryLoadingPoint: rowSlp,
           location: locationName,
           sundryGodown: sundryGodown,
           contractor: contractorName,
@@ -1123,6 +1184,10 @@
 
     if (entries.length === 0) {
       showMsg('অন্তত একটি Location সিলেক্ট (অথবা হাতে লিখে) করে Market বা Contractor Rate দিন।', false);
+      return;
+    }
+    if (missingRowLp) {
+      showMsg('দয়া করে প্রতিটি রো-তে Loading Point লিখুন।', false);
       return;
     }
 
@@ -1155,7 +1220,7 @@
       const res = await parseJsonResponse(response);
 
       btn.disabled = false;
-      btn.textContent = 'Submit & Download PDF';
+      btn.textContent = 'Submit & Download 2 PDFs';
       if (res && res.authError) {
         clearSavedStaffPin(res.message || 'ভুল Staff PIN।', true);
         const pinInp = document.getElementById('staffPinInput');
@@ -1170,12 +1235,22 @@
       if (res && res.success) {
         saveStaffPin(pin);
         let htmlMsg = '✓ ' + escHtml(res.message || ('সফলভাবে ' + res.count + 'টি এন্ট্রি ও PDF জমা হয়েছে!'));
-        if (res.pdfUrl) {
+        if (res.contractorPdfUrl) {
+          htmlMsg += '<br><a class="pdf-link-btn" href="' + escHtml(res.contractorPdfUrl) + '" target="_blank" rel="noopener">Contractor Market Rate PDF (Drive)</a>';
+        }
+        const internalUrl = res.internalPdfUrl || res.pdfUrl;
+        if (internalUrl) {
+          htmlMsg += '<br><a class="pdf-link-btn" href="' + escHtml(internalUrl) + '" target="_blank" rel="noopener" style="margin-left:4px;">Internal 3-Rate PDF (Drive)</a>';
+        }
           htmlMsg += '<br><a class="pdf-link-btn" href="' + escHtml(res.pdfUrl) + '" target="_blank" rel="noopener">Drive-এ PDF Statement দেখুন</a>';
         }
         showMsg(htmlMsg, true, true);
-        if (res.pdfBase64) {
-          triggerPdfDownload(res.pdfBase64, res.fileName);
+        if (res.contractorPdfBase64) {
+          triggerPdfDownload(res.contractorPdfBase64, res.contractorFileName);
+        }
+        const intBase64 = res.internalPdfBase64 || res.pdfBase64;
+        if (intBase64) {
+          setTimeout(() => triggerPdfDownload(intBase64, res.internalFileName || res.fileName), 650);
         }
         document.querySelectorAll('.needs-fill').forEach(el => el.classList.remove('needs-fill'));
         const tbody = document.getElementById('entriesTbody');
@@ -1193,7 +1268,7 @@
       }
     } catch (err) {
       btn.disabled = false;
-      btn.textContent = 'Submit & Download PDF';
+      btn.textContent = 'Submit & Download 2 PDFs';
       showMsg('ত্রুটি হয়েছে: ' + (err.message || err), false);
     }
   }
@@ -1418,6 +1493,20 @@
       addEntryCard();
       const rows = tbody.querySelectorAll('.entry-row');
       const row = rows[rows.length - 1];
+      const rowLpEl = row.querySelector('.row-lp');
+      const rowSlpEl = row.querySelector('.row-slp');
+      const targetLp = item.loadingPoint || d.loadingPoint || '';
+      if (rowLpEl) rowLpEl.value = targetLp;
+      if (rowSlpEl) {
+        if (item.sundryLoadingPoint) {
+          rowSlpEl.value = item.sundryLoadingPoint;
+        } else if (targetLp) {
+          autoMatchRowSundryLoadingPoint(rowLpEl);
+          if (!rowSlpEl.value && d.sundryLoadingPoint) rowSlpEl.value = d.sundryLoadingPoint;
+        } else if (d.sundryLoadingPoint) {
+          rowSlpEl.value = d.sundryLoadingPoint;
+        }
+      }
 
       const locSel = row.querySelector('.loc-select');
       const locMan = row.querySelector('.loc-manual');
@@ -1489,6 +1578,11 @@
       html += '<br>অনুগ্রহ করে নিচের বাকি তথ্যগুলো পূরণ / যাচাই করুন:<ul>';
       missing.forEach(m => { html += '<li>' + escHtml(m) + '</li>'; });
       html += '</ul>';
+    if (d.expandedRuleNotes && d.expandedRuleNotes.length > 0) {
+      html += '<br><b>অটো রুল প্রয়োগ নোট:</b><ul>';
+      d.expandedRuleNotes.forEach(note => { html += '<li>' + escHtml(note) + '</li>'; });
+      html += '</ul>';
+    }
     }
     rep.innerHTML = html;
     rep.style.display = 'block';
