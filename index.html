@@ -396,11 +396,11 @@
       if (!raw) return null;
       const parsed = JSON.parse(raw);
       if (!parsed || !Array.isArray(parsed.khulnaLocations)) return null;
-      const now = new Date();
+      const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
       return Object.assign({
-        day: now.getDate(),
-        month: now.getMonth() + 1,
-        year: now.getFullYear()
+        day: tomorrow.getDate(),
+        month: tomorrow.getMonth() + 1,
+        year: tomorrow.getFullYear()
       }, parsed);
     } catch (e) {
       return null;
@@ -976,6 +976,8 @@
 
   function updateCounter() {
     let validCount = 0;
+    let hasPositiveRate = false;
+    let allSmallBag = true;
     document.querySelectorAll('#entriesTbody .entry-row').forEach(row => {
       const selLoc = row.querySelector('.loc-select').value;
       const manLoc = row.querySelector('.loc-manual').value.trim();
@@ -983,7 +985,21 @@
       const mRate = row.querySelector('.m-rate').value.trim();
       const cRate = row.querySelector('.c-rate').value.trim();
       if (loc && (mRate !== '' || cRate !== '')) validCount++;
+      const mNum = mRate !== '' ? Number(mRate) : 0;
+      const cNum = cRate !== '' ? Number(cRate) : 0;
+      if (mRate !== '' && !isNaN(mNum) && mNum > 0) {
+        hasPositiveRate = true;
+        if (mNum >= 150) allSmallBag = false;
+      }
+      if (cRate !== '' && !isNaN(cNum) && cNum > 0) {
+        hasPositiveRate = true;
+        if (cNum >= 150) allSmallBag = false;
+      }
     });
+    const unitSel = document.getElementById('defaultUnit');
+    if (unitSel && hasPositiveRate && (unitSel.value === 'Per MT' || unitSel.value === 'Per Bag')) {
+      unitSel.value = allSmallBag ? 'Per Bag' : 'Per MT';
+    }
     document.getElementById('entryCounter').textContent = 'প্রস্তুত এন্ট্রি: ' + validCount + 'টি';
   }
 
@@ -1168,6 +1184,12 @@
           missingRowLp = true;
           if (rowLpInput) rowLpInput.classList.add('needs-fill');
         }
+        const mNum = mRate !== '' ? Number(mRate) : 0;
+        const cNum = cRate !== '' ? Number(cRate) : 0;
+        const hasM = (mRate !== '' && !isNaN(mNum) && mNum > 0);
+        const hasC = (cRate !== '' && !isNaN(cNum) && cNum > 0);
+        const rowIsSmallBag = (hasM || hasC) && (!hasM || mNum < 150) && (!hasC || cNum < 150);
+        const rowUnit = (rowIsSmallBag && (defaultUnit === '' || defaultUnit === 'Per MT')) ? 'Per Bag' : defaultUnit;
         entries.push({
           loadingPoint: rowLp,
           sundryLoadingPoint: rowSlp,
@@ -1176,7 +1198,7 @@
           contractor: contractorName,
           marketRate: mRate,
           contractorRate: cRate,
-          unit: defaultUnit,
+          unit: rowUnit,
           remarks: remarks
         });
       }
