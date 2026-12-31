@@ -226,7 +226,7 @@
 
 <div class="footer-bar">
   <div class="count-text" id="entryCounter">প্রস্তুত এন্ট্রি: 0টি</div>
-  <button type="button" class="submit-btn" id="submitBtn" onclick="submitAll()">Submit &amp; Download 2 PDFs</button>
+  <button type="button" class="submit-btn" id="submitBtn" onclick="submitAll()">Submit &amp; Download 3 PDFs</button>
 </div>
 
 <script>
@@ -1242,7 +1242,7 @@
       const res = await parseJsonResponse(response);
 
       btn.disabled = false;
-      btn.textContent = 'Submit & Download 2 PDFs';
+      btn.textContent = 'Submit & Download 3 PDFs';
       if (res && res.authError) {
         clearSavedStaffPin(res.message || 'ভুল Staff PIN।', true);
         const pinInp = document.getElementById('staffPinInput');
@@ -1257,20 +1257,28 @@
       if (res && res.success) {
         saveStaffPin(pin);
         let htmlMsg = '✓ ' + escHtml(res.message || ('সফলভাবে ' + res.count + 'টি এন্ট্রি ও PDF জমা হয়েছে!'));
-        if (res.contractorPdfUrl) {
-          htmlMsg += '<br><a class="pdf-link-btn" href="' + escHtml(res.contractorPdfUrl) + '" target="_blank" rel="noopener">Contractor Market Rate PDF (Drive)</a>';
+        const marketUrl = res.marketPdfUrl || res.contractorPdfUrl;
+        if (marketUrl) {
+          htmlMsg += '<br><a class="pdf-link-btn" href="' + escHtml(marketUrl) + '" target="_blank" rel="noopener">1. Daily Market Rate PDF (Drive)</a>';
         }
-        const internalUrl = res.internalPdfUrl || res.pdfUrl;
-        if (internalUrl) {
-          htmlMsg += '<br><a class="pdf-link-btn" href="' + escHtml(internalUrl) + '" target="_blank" rel="noopener" style="margin-left:4px;">Internal 3-Rate PDF (Drive)</a>';
+        const stmtUrl = res.statementPdfUrl || res.internalPdfUrl || res.pdfUrl;
+        if (stmtUrl) {
+          htmlMsg += '<br><a class="pdf-link-btn" href="' + escHtml(stmtUrl) + '" target="_blank" rel="noopener" style="margin-left:4px;">2. Daily Truck Rate Statement PDF (Drive)</a>';
+        }
+        if (res.comparisonPdfUrl) {
+          htmlMsg += '<br><a class="pdf-link-btn" href="' + escHtml(res.comparisonPdfUrl) + '" target="_blank" rel="noopener" style="margin-left:4px;">3. Daily Truck Rate Comparison PDF (Drive)</a>';
         }
         showMsg(htmlMsg, true, true);
-        if (res.contractorPdfBase64) {
-          triggerPdfDownload(res.contractorPdfBase64, res.contractorFileName);
+        const mktBase64 = res.marketPdfBase64 || res.contractorPdfBase64;
+        if (mktBase64) {
+          triggerPdfDownload(mktBase64, res.marketFileName || res.contractorFileName);
         }
-        const intBase64 = res.internalPdfBase64 || res.pdfBase64;
-        if (intBase64) {
-          setTimeout(() => triggerPdfDownload(intBase64, res.internalFileName || res.fileName), 650);
+        const stmtBase64 = res.statementPdfBase64 || res.internalPdfBase64 || res.pdfBase64;
+        if (stmtBase64) {
+          setTimeout(() => triggerPdfDownload(stmtBase64, res.statementFileName || res.internalFileName || res.fileName), 650);
+        }
+        if (res.comparisonPdfBase64) {
+          setTimeout(() => triggerPdfDownload(res.comparisonPdfBase64, res.comparisonFileName), 1300);
         }
         document.querySelectorAll('.needs-fill').forEach(el => el.classList.remove('needs-fill'));
         const tbody = document.getElementById('entriesTbody');
@@ -1288,7 +1296,7 @@
       }
     } catch (err) {
       btn.disabled = false;
-      btn.textContent = 'Submit & Download 2 PDFs';
+      btn.textContent = 'Submit & Download 3 PDFs';
       showMsg('ত্রুটি হয়েছে: ' + (err.message || err), false);
     }
   }
