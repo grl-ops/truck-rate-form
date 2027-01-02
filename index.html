@@ -2,712 +2,1639 @@
 <html lang="bn">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>GRL - Attendance</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>Daily Truck Rate Submission — GRAMSIECO LIMITED</title>
   <style>
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, Arial, sans-serif; }
-    body { background: #f3f4f6; margin: 0; padding: 12px 12px 26px; color: #1f2937; }
-    .card {
-      max-width: 440px;
-      margin: 0 auto;
-      background: #ffffff;
-      border-radius: 12px;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.08);
-      overflow: hidden;
-    }
-    .header {
-      background: #1a1a1a;
-      color: #fff;
-      padding: 15px 18px;
-      text-align: center;
-      border-bottom: 4px solid #c62828;
-    }
-    .header h1 { margin: 0; font-size: 18px; letter-spacing: 0.6px; }
-    .header p { margin: 4px 0 0; font-size: 12px; color: #d1d5db; }
-    .body { padding: 16px; }
-    .hidden { display: none !important; }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; padding: 0 0 96px 0; background: #f3f5f8; color: #1f2937; }
+    .header { background: linear-gradient(135deg, #0f4c81 0%, #093256 100%); color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 6px rgba(0,0,0,0.16); }
+    .header h2 { margin: 0 0 4px 0; font-size: 17px; }
+    .header p { margin: 0; font-size: 12px; opacity: 0.92; }
+    .container { max-width: 1240px; margin: 0 auto; padding: 12px; }
+    .top-panels { max-width: 760px; margin: 0 auto; }
+    .pin-box { background: #fff; border-radius: 10px; padding: 11px 12px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border: 1.5px solid #cbd5e1; border-left: 4px solid #0f4c81; }
+    .pin-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .pin-row input { flex: 1; min-width: 170px; padding: 8px 10px; font-size: 14px; }
+    .pin-status { font-size: 11.5px; margin-top: 5px; color: #475569; font-weight: 600; }
+    .pin-status.ok { color: #166534; }
+    .pin-status.err { color: #991b1b; }
+    .meta-box { background: #fff; border-radius: 10px; padding: 12px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .dmy-grid { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 8px; margin-bottom: 10px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+    @media (max-width: 520px) { .grid-2 { grid-template-columns: 1fr; } }
+    .field { margin-bottom: 9px; }
+    .label-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; gap: 6px; }
+    label { display: block; font-size: 12px; font-weight: 600; color: #4b5563; margin-bottom: 4px; }
+    .label-row label { margin-bottom: 0; }
+    .sub-hint { font-size: 11px; color: #0f4c81; font-weight: 500; }
+    .toggle-btn { background: #eff6ff; color: #0f4c81; border: 1px solid #bfdbfe; border-radius: 5px; padding: 2px 8px; font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    input, select { width: 100%; padding: 9px 10px; border: 1px solid #d1d5db; border-radius: 7px; font-size: 14px; background: #fff; color: #111827; }
+    input:focus, select:focus { outline: none; border-color: #0f4c81; box-shadow: 0 0 0 2px rgba(15,76,129,0.12); }
+    .manual-input { margin-top: 5px; border-color: #0f4c81; background: #fffbeb; }
 
-    .status-strip {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      font-size: 12px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      margin-bottom: 10px;
-      border: 1px solid #e5e7eb;
-      background: #f9fafb;
-    }
-    .status-ok { background: #ecfdf5; border-color: #a7f3d0; color: #065f46; }
-    .status-warn { background: #fffbeb; border-color: #fde68a; color: #92400e; }
-    .status-err { background: #fef2f2; border-color: #fecaca; color: #991b1b; }
-    .mini-btn {
-      background: transparent;
-      border: 1px solid currentColor;
-      color: inherit;
-      border-radius: 5px;
-      padding: 3px 8px;
-      font-size: 11px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
+    /* Compact Entry Table */
+    .table-box { background: #fff; border-radius: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border-top: 4px solid #0f4c81; margin-bottom: 10px; overflow: hidden; }
+    .table-head-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; gap: 8px; flex-wrap: wrap; }
+    .table-head-title { font-size: 13.5px; font-weight: 700; color: #0f4c81; }
+    .table-head-hint { font-size: 11px; color: #64748b; }
+    .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .entry-table { width: 100%; border-collapse: collapse; min-width: 1180px; }
+    .entry-table thead th { background: #1e3a5f; color: #fff; font-size: 12px; font-weight: 700; padding: 9px 7px; text-align: left; border-right: 1px solid rgba(255,255,255,0.16); white-space: nowrap; }
+    .entry-table thead th:last-child { border-right: none; text-align: center; }
+    .entry-table thead th.c { text-align: center; }
+    .entry-table tbody td { padding: 6px 5px; border-bottom: 1px solid #e5e7eb; border-right: 1px solid #f1f5f9; vertical-align: top; }
+    .entry-table tbody td:last-child { border-right: none; }
+    .entry-table tbody tr:nth-child(even) { background: #f8fafc; }
+    .entry-table tbody tr:hover { background: #eff6ff; }
+    .entry-table input, .entry-table select { padding: 6px 7px; font-size: 13px; border-radius: 6px; }
+    .entry-table .num-input { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .sl-cell { text-align: center; font-weight: 700; color: #0f4c81; font-size: 12.5px; padding-top: 12px !important; width: 38px; }
+    .act-cell { text-align: center; padding-top: 8px !important; width: 42px; }
+    .cell-inline { display: flex; align-items: center; gap: 4px; }
+    .cell-inline select { flex: 1; min-width: 0; }
+    .mini-toggle { flex: 0 0 auto; background: #eff6ff; color: #0f4c81; border: 1px solid #bfdbfe; border-radius: 6px; padding: 5px 7px; font-size: 12px; font-weight: 700; cursor: pointer; line-height: 1; }
+    .mini-toggle:hover { background: #dbeafe; }
+    .remove-btn { background: #fee2e2; color: #b91c1c; border: none; border-radius: 6px; padding: 5px 8px; font-size: 12px; font-weight: 700; cursor: pointer; line-height: 1; }
+    .remove-btn:hover { background: #fecaca; }
 
-    .emp-box {
-      background: #f9fafb;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      padding: 10px 12px;
-      margin-bottom: 10px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-    .emp-name { font-size: 15px; font-weight: 700; color: #111827; word-break: break-word; }
-    .emp-sub { font-size: 12px; color: #6b7280; margin-top: 2px; }
-    .lock-badge {
-      font-size: 11px;
-      font-weight: 600;
-      background: #ecfdf5;
-      color: #065f46;
-      border: 1px solid #a7f3d0;
-      padding: 4px 8px;
-      border-radius: 999px;
-      white-space: nowrap;
-    }
+    .add-row-btn { width: 100%; padding: 11px; background: #eff6ff; border: 1.5px dashed #0f4c81; color: #0f4c81; border-radius: 9px; font-size: 14px; font-weight: 700; cursor: pointer; margin-top: 4px; margin-bottom: 12px; }
+    .sig-box { max-width: 760px; margin: 0 auto 12px auto; background: #fff; border-radius: 10px; padding: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); border: 1px solid #cbd5e1; }
+    .sig-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .sig-header span { font-size: 12.5px; font-weight: 700; color: #0f4c81; }
+    .btn-clear-sig { background: #f1f5f9; border: 1px solid #cbd5e1; border-radius: 6px; padding: 4px 10px; font-size: 12px; font-weight: 600; cursor: pointer; color: #334155; }
+    canvas#sigCanvas { width: 100%; height: 125px; border: 1.5px dashed #94a3b8; border-radius: 8px; touch-action: none; display: block; background: #fafafa; cursor: crosshair; }
+    .footer-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #e5e7eb; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; z-index: 30; box-shadow: 0 -2px 8px rgba(0,0,0,0.08); }
+    .count-text { font-size: 14px; font-weight: 700; color: #111827; }
+    .submit-btn { background: #16a34a; color: #fff; border: none; padding: 11px 22px; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; }
+    .submit-btn:disabled { background: #9ca3af; cursor: not-allowed; }
+    #statusMsg { max-width: 760px; margin: 0 auto 10px auto; text-align: left; padding: 12px 14px; font-weight: 600; border-radius: 8px; display: none; line-height: 1.5; font-size: 13.5px; }
+    .msg-ok { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .msg-err { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .pdf-link-btn { display: inline-block; margin-top: 7px; background: #0f4c81; color: #fff; text-decoration: none; padding: 6px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 700; }
+    .loading { text-align: center; padding: 30px 10px; color: #4b5563; font-weight: 600; }
+    .retry-btn { margin-top: 10px; background: #0f4c81; color: #fff; border: none; padding: 8px 16px; border-radius: 6px; font-weight: 600; cursor: pointer; }
 
-    .today-bar {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: #f9fafb;
-      border: 1px solid #e5e7eb;
-      border-radius: 8px;
-      padding: 7px 6px;
-      margin-bottom: 10px;
-      font-size: 11px;
-      text-align: center;
-      color: #4b5563;
-    }
-    .today-bar strong { display: block; font-size: 12px; color: #111827; margin-top: 2px; }
-
-    .toggle {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-    .toggle button {
-      padding: 10px 4px;
-      border: 2px solid #d1d5db;
-      background: #fff;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 600;
-      color: #4b5563;
-      cursor: pointer;
-    }
-    .toggle button.active-in { border-color: #15803d; background: #ecfdf5; color: #166534; }
-    .toggle button.active-log { border-color: #1d4ed8; background: #eff6ff; color: #1e40af; }
-    .toggle button.active-out { border-color: #c62828; background: #fef2f2; color: #991b1b; }
-
-    .cam-wrap {
-      position: relative;
-      width: 100%;
-      background: #111;
-      border-radius: 10px;
-      overflow: hidden;
-      aspect-ratio: 4 / 3;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    video, #previewImg { width: 100%; height: 100%; object-fit: cover; display: block; }
-    video { transform: scaleX(-1); }
-    .cam-msg { color: #e5e7eb; font-size: 13px; text-align: center; padding: 18px; line-height: 1.5; }
-
-    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #374151; }
-    input[type="tel"], input[type="text"] {
-      width: 100%;
-      padding: 11px 12px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      font-size: 14px;
-      margin-bottom: 10px;
-    }
-    input:focus { outline: none; border-color: #c62828; }
-
-    .btn {
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 8px;
-      font-size: 15px;
-      font-weight: 600;
-      cursor: pointer;
-      margin-top: 4px;
-    }
-    .btn-red { background: #c62828; color: #fff; }
-    .btn-red:hover { background: #b71c1c; }
-    .btn-dark { background: #1f2937; color: #fff; }
-    .btn-outline { background: #fff; color: #374151; border: 1px solid #d1d5db; }
-    .btn:disabled { background: #9ca3af; cursor: not-allowed; }
-    .btn-row { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; }
-
-    .msg-box {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      line-height: 1.45;
-      word-break: break-word;
-    }
-    .hint { font-size: 12px; color: #6b7280; margin-top: 10px; line-height: 1.5; text-align: center; }
-    .meta-note { font-size: 11px; color: #6b7280; text-align: center; margin: 4px 0 8px; }
-    .summary-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
-    .summary-table td { padding: 7px 6px; border-bottom: 1px solid #f3f4f6; vertical-align: top; }
-    .summary-table td:first-child { color: #6b7280; width: 35%; }
-    .summary-table td:last-child { font-weight: 600; color: #111827; word-break: break-word; }
-    .check-circle {
-      width: 52px; height: 52px; border-radius: 50%;
-      background: #ecfdf5; color: #059669;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 26px; margin: 0 auto 10px; border: 2px solid #a7f3d0;
-    }
+    .smart-box { background: #fff; border-radius: 10px; padding: 12px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(15,76,129,0.12); border: 1.5px solid #93c5fd; }
+    .smart-title { font-size: 14px; font-weight: 700; color: #0f4c81; margin: 0 0 6px 0; display: flex; justify-content: space-between; align-items: center; }
+    .smart-textarea { width: 100%; min-height: 92px; padding: 9px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13.5px; resize: vertical; background: #f8fafc; color: #111827; font-family: inherit; }
+    .smart-textarea:focus { outline: none; border-color: #0f4c81; background: #fff; }
+    .smart-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 8px; }
+    .upload-file-btn { display: inline-flex; align-items: center; gap: 6px; background: #eff6ff; color: #0f4c81; border: 1px solid #93c5fd; border-radius: 7px; padding: 8px 12px; font-size: 13px; font-weight: 700; cursor: pointer; }
+    .file-pill { display: none; align-items: center; gap: 6px; background: #e0f2fe; color: #0c4a6e; padding: 5px 9px; border-radius: 6px; font-size: 12px; font-weight: 600; max-width: 100%; }
+    .file-pill button { background: none; border: none; color: #b91c1c; font-weight: 700; cursor: pointer; font-size: 13px; padding: 0 2px; }
+    .smart-opt { display: flex; align-items: center; gap: 6px; font-size: 12px; color: #334155; font-weight: 600; margin-top: 8px; cursor: pointer; }
+    .smart-opt input { width: auto; margin: 0; }
+    .process-btn { width: 100%; margin-top: 9px; background: linear-gradient(135deg, #0f4c81 0%, #093256 100%); color: #fff; border: none; border-radius: 8px; padding: 11px 16px; font-size: 14.5px; font-weight: 700; cursor: pointer; }
+    .process-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+    #smartFillReport { display: none; margin-top: 10px; padding: 10px 12px; border-radius: 8px; background: #fffbeb; border: 1px solid #f59e0b; color: #92400e; font-size: 12.5px; line-height: 1.5; }
+    #smartFillReport ul { margin: 5px 0 0 18px; padding: 0; }
+    #smartFillReport li { margin-bottom: 3px; }
+    .needs-fill { border: 2px solid #f59e0b !important; background: #fffbeb !important; }
   </style>
 </head>
 <body>
 
-<div class="card">
-  <div class="header">
-    <h1>GRAMSIECO LIMITED</h1>
-    <p>Attendance &amp; Site Log (Device Lock + Live Selfie)</p>
+<div class="header">
+  <h2>Daily Truck Rate Submission (v2.3)</h2>
+  <p>Chittagong / Khulna, BADC / BCIC — Market, Contractor ও Sundry Bill রেট + PDF Statement</p>
+</div>
+
+<div class="container">
+  <div id="statusMsg"></div>
+
+  <div class="top-panels">
+    <div class="pin-box" id="pinBox">
+      <div class="label-row">
+        <label for="staffPinInput" style="color:#0f4c81;font-weight:700;">Staff PIN (অ্যাক্সেস পিন) *</label>
+        <button type="button" id="logoutPinBtn" class="toggle-btn" style="display:none;" onclick="logoutStaffPin()">পিন পরিবর্তন / Clear</button>
+      </div>
+      <div class="pin-row">
+        <input type="password" id="staffPinInput" inputmode="text" autocomplete="off" placeholder="Staff PIN লিখুন (একবার দিলে সেভ থাকবে)">
+        <button type="button" id="togglePinVisBtn" class="toggle-btn" onclick="togglePinVisibility()">দেখুন</button>
+        <button type="button" id="unlockPinBtn" class="toggle-btn" style="background:#0f4c81;color:#fff;border-color:#0f4c81;padding:8px 14px;font-size:12.5px;" onclick="verifyAndLoadWithPin()">Unlock / লোড করুন</button>
+      </div>
+      <div id="pinStatusText" class="pin-status">তালিকা লোড, Smart Fill ও Submit করার জন্য Staff PIN দিন।</div>
+    </div>
+    <div class="smart-box">
+      <div class="smart-title">
+        <span>Smart Fill</span>
+        <span style="font-size:11px;font-weight:600;color:#475569;">টেক্সট পেস্ট করুন অথবা ছবি / PDF দিন</span>
+      </div>
+      <textarea id="smartFillText" class="smart-textarea" placeholder="WhatsApp / SMS রেট এখানে পেস্ট করুন (যেমন: ১৫.১২.২৬ / TSP / চুয়াডাঙ্গা 32 / সাতক্ষীরা 22 ... ড্রাইভার রেট)"></textarea>
+      <div class="smart-actions">
+        <label class="upload-file-btn" for="smartFillFile">+ Upload Image / PDF</label>
+        <input type="file" id="smartFillFile" accept="image/*,application/pdf" style="display:none;" onchange="handleSmartFileSelect(event)">
+        <div id="smartFilePill" class="file-pill">
+          <span id="smartFileName"></span>
+          <button type="button" onclick="clearSmartFile()" title="মুছুন">✕</button>
+        </div>
+      </div>
+      <label class="smart-opt">
+        <input type="checkbox" id="convertBagToMt">
+        <span>বস্তা রেট (&lt;150) হলে অটো ×20 করে Per MT-এ রূপান্তর করুন</span>
+      </label>
+      <button type="button" id="processSmartBtn" class="process-btn" onclick="runSmartFill()">Process</button>
+      <div id="smartFillReport"></div>
+    </div>
+
+    <div class="meta-box">
+      <div style="display:flex;justify-content:flex-end;margin-bottom:8px;">
+        <button type="button" id="refreshListsBtn" class="toggle-btn" onclick="loadInitialData(true)" title="নতুন ড্রপডাউন ডেটা রিফ্রেশ করুন">↻ লিস্ট রিফ্রেশ</button>
+      </div>
+      <div class="dmy-grid">
+        <div>
+          <label>D (দিন)</label>
+          <select id="dayInput"></select>
+        </div>
+        <div>
+          <label>M (মাস)</label>
+          <select id="monthInput"></select>
+        </div>
+        <div>
+          <label>Year (বছর)</label>
+          <input type="number" id="yearInput" inputmode="numeric">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>Zone / Port (জোন সিলেক্ট করুন)</label>
+          <select id="zoneSelect" onchange="onZoneChange()">
+            <option value="Khulna">Khulna</option>
+            <option value="Chittagong">Chittagong</option>
+          </select>
+        </div>
+        <div>
+          <label>Client (BADC / BCIC)</label>
+          <select id="clientSelect">
+            <option value="BADC">BADC</option>
+            <option value="BCIC">BCIC</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label>Default Loading Point <span class="sub-hint">(নতুন রো-তে অটো বসবে)</span></label>
+          <input type="text" id="loadingPoint" placeholder="যেমন: Noapara, Patenga, Ashuganj" oninput="onDefaultLoadingPointInput()">
+        </div>
+        <div>
+          <label>Default Sundry Loading Point <span class="sub-hint">(Data Entry ম্যাচিং)</span></label>
+          <input type="text" id="sundryLoadingPoint" list="sundryLoadingOptions" placeholder="তালিকা থেকে সিলেক্ট বা অটো-ম্যাচ" oninput="onDefaultSundryLoadingPointInput()">
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-bottom:0;">
+        <div>
+          <label>ইউনিট / গাড়ি (Unit)</label>
+          <select id="defaultUnit">
+            <option value="Per MT">Per MT (টন প্রতি)</option>
+            <option value="Per Bag">Per Bag (বস্তা প্রতি)</option>
+            <option value="15-Ton Truck">15-Ton Truck</option>
+            <option value="20-Ton Truck">20-Ton Truck</option>
+            <option value="10-Ton Truck">10-Ton Truck</option>
+            <option value="Per Trip">Per Trip</option>
+          </select>
+        </div>
+        <div>
+          <label>এমপ্লয়ির নাম (Submitted By)</label>
+          <select id="submittedBy">
+            <option value="">লোড হচ্ছে...</option>
+          </select>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <div class="body">
-    <div id="loadingScreen" style="text-align:center; padding:30px 10px; font-size:14px; color:#4b5563;">
-      যাচাই করা হচ্ছে... অনুগ্রহ করে অপেক্ষা করুন।
+  <datalist id="sundryLoadingOptions"></datalist>
+  <datalist id="sundryGodownOptions"></datalist>
+
+  <div id="entriesContainer" class="loading">লোকেশন, কনট্রাক্টর, Sundry তালিকা ও এমপ্লয়ি লিস্ট লোড হচ্ছে...</div>
+
+  <button type="button" id="addRowBtn" class="add-row-btn" style="display:none;" onclick="addEntryCard()">
+    + আরেকটি Location / Contractor রো যোগ করুন
+  </button>
+
+  <div class="sig-box" id="sigSection" style="display:none;">
+    <div class="sig-header">
+      <span>জমাদানকারীর ডিজিটাল স্বাক্ষর (Digital Signature) *</span>
+      <button type="button" class="btn-clear-sig" onclick="clearSignature()">Clear (মুছুন)</button>
     </div>
-
-    <div id="loginScreen" class="hidden">
-      <label for="phoneInput">মোবাইল নম্বর (Login ID)</label>
-      <input type="tel" id="phoneInput" inputmode="numeric" placeholder="যেমন: 01711000000" maxlength="15">
-      <button type="button" id="loginBtn" class="btn btn-red" onclick="handleLogin()">
-        লগইন ও মোবাইল নিবন্ধন করুন
-      </button>
-      <div id="loginMsg" class="msg-box status-err hidden"></div>
-      <div class="hint">
-        • যেকোনো মোবাইল নম্বর দিয়ে প্রথমবার লগইন করলে আপনার এই ফোনটি ওই নম্বরের সাথে লক হয়ে যাবে।<br>
-        • অনুগ্রহ করে সাধারণ ব্রাউজার ব্যবহার করুন (Incognito মোড নয়)।
-      </div>
-    </div>
-
-    <div id="attendanceScreen" class="hidden">
-      <div class="emp-box">
-        <div>
-          <div id="empName" class="emp-name">-</div>
-          <div id="empSub" class="emp-sub">-</div>
-        </div>
-        <div class="lock-badge">✅ ডিভাইস লকড</div>
-      </div>
-
-      <div class="today-bar">
-        <div>Check-In<strong id="cntIn">0</strong></div>
-        <div>Site Log<strong id="cntSite">0</strong></div>
-        <div>Check-Out<strong id="cntOut">0</strong></div>
-      </div>
-
-      <div id="gpsStrip" class="status-strip status-warn">
-        <span id="gpsText">📍 লোকেশন নেওয়া হচ্ছে...</span>
-        <button type="button" class="mini-btn" onclick="fetchGps()">Retry</button>
-      </div>
-
-      <div class="toggle">
-        <button type="button" id="btnIn" onclick="selectType('Check-In')">Check-In</button>
-        <button type="button" id="btnLog" onclick="selectType('Site Log')">Site Log</button>
-        <button type="button" id="btnOut" onclick="selectType('Check-Out')">Check-Out</button>
-      </div>
-
-      <div class="cam-wrap">
-        <video id="video" autoplay playsinline muted></video>
-        <img id="previewImg" class="hidden" alt="Captured Selfie">
-        <div id="camError" class="cam-msg hidden"></div>
-      </div>
-      <canvas id="canvas" class="hidden"></canvas>
-      <div id="photoSizeNote" class="meta-note hidden"></div>
-
-      <input type="text" id="remarksInput" placeholder="মন্তব্য / সাইট বা কাজের সংক্ষিপ্ত নোট (ঐচ্ছিক)" maxlength="300">
-
-      <button type="button" id="captureBtn" class="btn btn-dark" onclick="captureSelfie()">
-        📸 লাইভ সেলফি তুলুন (বাধ্যতামূলক)
-      </button>
-
-      <div id="submitRow" class="btn-row hidden">
-        <button type="button" class="btn btn-outline" onclick="retakeSelfie()">আবার তুলুন</button>
-        <button type="button" id="submitBtn" class="btn btn-red" onclick="submitAttendance()">✅ Submit করুন</button>
-      </div>
-
-      <div id="attMsg" class="msg-box status-err hidden"></div>
-      <div class="hint" id="ipNote">🌐 IP অ্যাড্রেস: নেওয়া হচ্ছে...</div>
-    </div>
-
-    <div id="successScreen" class="hidden">
-      <div class="check-circle">✓</div>
-      <div style="text-align:center; font-size:16px; font-weight:700; color:#065f46;">
-        লগ সফলভাবে জমা হয়েছে!
-      </div>
-      <table class="summary-table" id="summaryTable"></table>
-      <button type="button" class="btn btn-dark" style="margin-top:16px;" onclick="resetForNext()">
-        ঠিক আছে (Back)
-      </button>
-    </div>
+    <canvas id="sigCanvas"></canvas>
   </div>
 </div>
 
+<div class="footer-bar">
+  <div class="count-text" id="entryCounter">প্রস্তুত এন্ট্রি: 0টি</div>
+  <button type="button" class="submit-btn" id="submitBtn" onclick="submitAll()">Submit &amp; Download 3 PDFs</button>
+</div>
+
 <script>
-  const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbykO0HmAa5utVzwrRj5uZyGioyAXUCWnohJqWvUH_NHM8LC_hQVCow5W4oZ3Lu_Ri9baA/exec";
-  const REQUIRE_GPS = true;
+  const API_URL   = 'https://script.google.com/macros/s/AKfycbyiFCSi3y1YWhu-tEKmgnFQ80PkK-M9k-IJ7A8-eFpJh36Jrh5uSvSfUjiAiotiBKJF/exec';
 
-  const STORAGE_KEYS = {
-    deviceId: "grl_att_device_id",
-    phone: "grl_att_phone"
-  };
+  const INIT_LS_KEY = 'TRUCK_RATE_INIT_CACHE_V2';
+  const PIN_LS_KEY = 'TRUCK_RATE_STAFF_PIN_V1';
+  let uiInitialized = false;
 
-  const state = {
-    deviceId: null,
-    employee: null,
-    todaySummary: { totalToday: 0, checkInCount: 0, siteLogsCount: 0, checkOutCount: 0, lastType: "" },
-    type: "Check-In",
-    ip: "",
-    gps: null,
-    selfieBase64: "",
-    stream: null
-  };
+  let SMART_FILE_B64  = '';
+  let SMART_FILE_MIME = '';
+  let SMART_FILE_NAME = '';
+  let smartFileLoadSeq = 0;
 
-  let ipPromise = null;
+  let KHULNA_LOCATIONS     = [];
+  let CHITTAGONG_LOCATIONS = [];
+  let CONTRACTORS          = [];
+  let EMPLOYEES            = [];
+  let SUNDRY_LOADING_LIST  = [];
+  let SUNDRY_GODOWN_LIST   = [];
 
-  window.addEventListener("load", initApp);
+  // Signature Pad State
+  let sigCanvas, sigCtx;
+  let isDrawing = false;
+  let currentPath = [];
+  let signaturePaths = [];
+  let lastCanvasW = 0;
 
-  async function initApp() {
-    state.deviceId = getOrCreateDeviceId();
-    if (!state.deviceId) {
-      showErrorOnLoading("ব্রাউজার স্টোরেজ বন্ধ আছে। সাধারণ Chrome বা Samsung Internet ব্যবহার করুন (Incognito নয়)।");
-      return;
-    }
+  function getActiveStaffPin() {
+    return ((document.getElementById('staffPinInput') && document.getElementById('staffPinInput').value) || '').trim();
+  }
 
-    fetchIp();
-    fetchGps();
-
-    let savedPhone = "";
-    try { savedPhone = localStorage.getItem(STORAGE_KEYS.phone) || ""; } catch (e) {}
-
-    if (!savedPhone) {
-      showScreen("loginScreen");
-      return;
-    }
-
+  function getSavedStaffPin() {
     try {
-      const res = await apiPost({
-        action: "checkDevice",
-        phone: savedPhone,
-        deviceId: state.deviceId,
-        deviceInfo: getDeviceInfo(),
-        ip: state.ip
+      return localStorage.getItem(PIN_LS_KEY) || '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function saveStaffPin(pin) {
+    try {
+      localStorage.setItem(PIN_LS_KEY, pin);
+    } catch (e) {}
+    const stat = document.getElementById('pinStatusText');
+    if (stat) {
+      stat.textContent = '✓ Staff PIN যাচাইকৃত ও এই ব্রাউজারে সেভ হয়েছে।';
+      stat.className = 'pin-status ok';
+    }
+    const lBtn = document.getElementById('logoutPinBtn');
+    if (lBtn) lBtn.style.display = 'inline-block';
+  }
+
+  function clearSavedStaffPin(msg, isErr) {
+    try {
+      localStorage.removeItem(PIN_LS_KEY);
+      localStorage.removeItem(INIT_LS_KEY);
+    } catch (e) {}
+    const pinInp = document.getElementById('staffPinInput');
+    if (pinInp) pinInp.value = '';
+    const lBtn = document.getElementById('logoutPinBtn');
+    if (lBtn) lBtn.style.display = 'none';
+    const stat = document.getElementById('pinStatusText');
+    if (stat) {
+      stat.textContent = msg || 'তালিকা লোড, Smart Fill ও Submit করার জন্য Staff PIN দিন।';
+      stat.className = 'pin-status' + (isErr ? ' err' : '');
+    }
+  }
+
+  function logoutStaffPin() {
+    clearSavedStaffPin('নতুন Staff PIN লিখে Unlock / লোড করুন।', false);
+    const pinInp = document.getElementById('staffPinInput');
+    if (pinInp) {
+      pinInp.classList.add('needs-fill');
+      pinInp.focus();
+    }
+  }
+
+  function togglePinVisibility() {
+    const pinInp = document.getElementById('staffPinInput');
+    const btn = document.getElementById('togglePinVisBtn');
+    if (!pinInp || !btn) return;
+    if (pinInp.type === 'password') {
+      pinInp.type = 'text';
+      btn.textContent = 'লুকান';
+    } else {
+      pinInp.type = 'password';
+      btn.textContent = 'দেখুন';
+    }
+  }
+
+  function verifyAndLoadWithPin() {
+    const pinInp = document.getElementById('staffPinInput');
+    const pin = getActiveStaffPin();
+    if (!pin) {
+      if (pinInp) {
+        pinInp.classList.add('needs-fill');
+        pinInp.focus();
+      }
+      const stat = document.getElementById('pinStatusText');
+      if (stat) {
+        stat.textContent = 'অনুগ্রহ করে Staff PIN লিখুন।';
+        stat.className = 'pin-status err';
+      }
+      return;
+    }
+    if (pinInp) pinInp.classList.remove('needs-fill');
+    loadInitialData(false, true);
+  }
+
+  function bootstrapApp() {
+    populateDMYDropdowns();
+    initSignaturePad();
+    attachClearHighlightListeners();
+    const pinInp = document.getElementById('staffPinInput');
+    if (pinInp) {
+      pinInp.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          verifyAndLoadWithPin();
+        }
       });
-
-      if (res.ok) {
-        savePhoneLocal(res.employee);
-        openAttendanceScreen(res.employee, res.todaySummary);
-      } else {
-        if (res.resetLocal) clearPhoneLocal();
-        showScreen("loginScreen");
-        showBox("loginMsg", res.error || "আবার লগইন করুন।");
+    }
+    const savedPin = getSavedStaffPin();
+    if (savedPin) {
+      if (pinInp) pinInp.value = savedPin;
+      const stat = document.getElementById('pinStatusText');
+      if (stat) {
+        stat.textContent = '✓ সেভ করা Staff PIN ব্যবহার করা হচ্ছে।';
+        stat.className = 'pin-status ok';
       }
-    } catch (err) {
-      showScreen("loginScreen");
-      showBox("loginMsg", err.message || "সার্ভারের সাথে সংযোগ করা যায়নি। ইন্টারনেট চেক করে রিফ্রেশ করুন।");
+      const lBtn = document.getElementById('logoutPinBtn');
+      if (lBtn) lBtn.style.display = 'inline-block';
+      loadInitialData(false);
+    } else {
+      const container = document.getElementById('entriesContainer');
+      if (container) {
+        container.className = 'loading';
+        container.innerHTML = 'উপরের বক্সে Staff PIN দিয়ে "Unlock / লোড করুন" বাটনে ক্লিক করুন।';
+      }
     }
   }
-
-  function showErrorOnLoading(text) {
-    const el = document.getElementById("loadingScreen");
-    el.style.color = "#991b1b";
-    el.textContent = text;
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootstrapApp);
+  } else {
+    bootstrapApp();
   }
 
-  function showScreen(id) {
-    ["loadingScreen", "loginScreen", "attendanceScreen", "successScreen"].forEach(s => {
-      document.getElementById(s).classList.toggle("hidden", s !== id);
-    });
-  }
+  window.addEventListener('resize', function() { resizeSigCanvas(false); });
 
-  function showBox(id, text, typeClass) {
-    const el = document.getElementById(id);
-    el.className = "msg-box " + (typeClass || "status-err");
-    el.textContent = text;
-  }
-
-  function hideBox(id) {
-    document.getElementById(id).classList.add("hidden");
-  }
-
-  function getOrCreateDeviceId() {
+  function saveInitCache(data) {
     try {
-      let id = localStorage.getItem(STORAGE_KEYS.deviceId);
-      if (!id) {
-        id = (window.crypto && crypto.randomUUID)
-          ? crypto.randomUUID()
-          : "GRL-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 12);
-        localStorage.setItem(STORAGE_KEYS.deviceId, id);
-      }
-      return id;
+      localStorage.setItem(INIT_LS_KEY, JSON.stringify({
+        khulnaLocations: data.khulnaLocations || [],
+        chittagongLocations: data.chittagongLocations || [],
+        contractors: data.contractors || [],
+        employees: data.employees || [],
+        sundryLoadingPoints: data.sundryLoadingPoints || [],
+        sundryGodowns: data.sundryGodowns || []
+      }));
+    } catch (e) {}
+  }
+
+  function readInitCache() {
+    try {
+      const raw = localStorage.getItem(INIT_LS_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.khulnaLocations)) return null;
+      const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000);
+      return Object.assign({
+        day: tomorrow.getDate(),
+        month: tomorrow.getMonth() + 1,
+        year: tomorrow.getFullYear()
+      }, parsed);
     } catch (e) {
       return null;
     }
   }
 
-  function savePhoneLocal(emp) {
-    state.employee = emp;
-    try { localStorage.setItem(STORAGE_KEYS.phone, emp.phone); } catch (e) {}
-  }
-
-  function clearPhoneLocal() {
-    state.employee = null;
-    try { localStorage.removeItem(STORAGE_KEYS.phone); } catch (e) {}
-  }
-
-  function getDeviceInfo() {
-    const ua = navigator.userAgent || "";
-    const scr = window.screen ? (window.screen.width + "x" + window.screen.height) : "";
-    return ua.slice(0, 95) + " | " + scr;
-  }
-
-  async function apiPost(payload) {
-    const response = await fetch(SCRIPT_URL, {
-      method: "POST",
-      redirect: "follow",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
-    });
-    const text = await response.text();
+  async function parseJsonResponse(res) {
+    const rawText = await res.text();
+    if (!res.ok) {
+      throw new Error('সার্ভার রেসপন্স ত্রুটি (' + res.status + ')।');
+    }
     try {
-      return JSON.parse(text);
-    } catch (e) {
-      throw new Error("সার্ভার থেকে সঠিক রেসপন্স আসেনি। Apps Script-এ New version ডিপ্লয় করা আছে কি না যাচাই করুন।");
+      return JSON.parse(rawText);
+    } catch (parseErr) {
+      throw new Error('সার্ভার থেকে সঠিক JSON পাওয়া যায়নি। Apps Script ডেপ্লয়মেন্ট (Who has access: Anyone) চেক করুন।');
     }
   }
 
-  function fetchIp() {
-    const note = document.getElementById("ipNote");
-    const tryUrl = async (url) => {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 5000);
-      try {
-        const r = await fetch(url, { signal: ctrl.signal });
-        const j = await r.json();
-        return j.ip || "";
-      } finally {
-        clearTimeout(timer);
+  async function loadInitialData(forceRefresh, explicitUnlock) {
+    const pin = getActiveStaffPin() || getSavedStaffPin();
+    if (!pin) {
+      const container = document.getElementById('entriesContainer');
+      if (container) {
+        container.className = 'loading';
+        container.innerHTML = 'উপরের বক্সে Staff PIN দিয়ে "Unlock / লোড করুন" বাটনে ক্লিক করুন।';
       }
+      const pinInp = document.getElementById('staffPinInput');
+      if (pinInp) {
+        pinInp.classList.add('needs-fill');
+        pinInp.focus();
+      }
+      return;
+    }
+    if (!forceRefresh && !explicitUnlock && !uiInitialized) {
+      const cached = readInitCache();
+      if (cached) {
+        initUI(cached);
+        fetchInitialDataFromServer(false, true);
+        return;
+      }
+    }
+
+    if (!uiInitialized) {
+      const container = document.getElementById('entriesContainer');
+      container.className = 'loading';
+      container.innerHTML = 'লোকেশন, কনট্রাক্টর, Sundry তালিকা ও এমপ্লয়ি লিস্ট লোড হচ্ছে...';
+    } else if (forceRefresh) {
+      const rBtn = document.getElementById('refreshListsBtn');
+      if (rBtn) { rBtn.disabled = true; rBtn.textContent = 'রিফ্রেশ হচ্ছে...'; }
+    }
+
+    await fetchInitialDataFromServer(Boolean(forceRefresh), false);
+  }
+
+  async function fetchInitialDataFromServer(forceRefresh, silent) {
+    const pin = getActiveStaffPin() || getSavedStaffPin();
+    if (!pin) {
+      const container = document.getElementById('entriesContainer');
+      if (container) {
+        container.className = 'loading';
+        container.innerHTML = 'তালিকা লোড করার জন্য আগে Staff PIN দিন।';
+      }
+      const pinInp = document.getElementById('staffPinInput');
+      if (pinInp) {
+        pinInp.classList.add('needs-fill');
+        pinInp.focus();
+      }
+      return;
+    }
+    const doneRefreshBtn = () => {
+      const rBtn = document.getElementById('refreshListsBtn');
+      if (rBtn) { rBtn.disabled = false; rBtn.textContent = '↻ লিস্ট রিফ্রেশ'; }
     };
 
-    ipPromise = (async () => {
-      try { state.ip = await tryUrl("https://api.ipify.org?format=json"); } 
-      catch (e) {
-        try { state.ip = await tryUrl("https://api64.ipify.org?format=json"); } 
-        catch (e2) { state.ip = ""; }
-      }
-      if (note) {
-        note.textContent = state.ip
-          ? ("🌐 IP অ্যাড্রেস: " + state.ip)
-          : "🌐 IP অ্যাড্রেস: পাওয়া যায়নি (সাবমিট করা যাবে)";
-      }
-    })();
-    return ipPromise;
-  }
-
-  function fetchGps() {
-    const strip = document.getElementById("gpsStrip");
-    const txt = document.getElementById("gpsText");
-    if (!strip || !txt) return;
-
-    strip.className = "status-strip status-warn";
-    txt.textContent = "📍 লোকেশন নেওয়া হচ্ছে...";
-
-    if (!navigator.geolocation) {
-      strip.className = "status-strip status-err";
-      txt.textContent = "⚠️ ব্রাউজার লোকেশন সাপোর্ট করে না।";
-      return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        state.gps = {
-          lat: Number(pos.coords.latitude.toFixed(6)),
-          lng: Number(pos.coords.longitude.toFixed(6)),
-          accuracy: Math.round(pos.coords.accuracy || 0)
-        };
-        strip.className = "status-strip status-ok";
-        txt.textContent = "📍 GPS OK (" + state.gps.lat + ", " + state.gps.lng + " • ±" + state.gps.accuracy + "m)";
-      },
-      () => {
-        state.gps = null;
-        strip.className = "status-strip status-err";
-        txt.textContent = REQUIRE_GPS
-          ? "⚠️ GPS চালু করা বাধ্যতামূলক (Allow করুন)।"
-          : "⚠️ GPS পাওয়া যায়নি (Allow দিলে নির্ভুল ঠিকানা যাবে)।";
-      },
-      { enableHighAccuracy: true, timeout: 12000, maximumAge: 0 }
-    );
-  }
-
-  async function handleLogin() {
-    hideBox("loginMsg");
-    const phone = document.getElementById("phoneInput").value.trim();
-    if (phone.replace(/\D/g, "").length < 6) {
-      showBox("loginMsg", "সঠিক মোবাইল নম্বর দিন (যেমন: 01711000000)।");
-      return;
-    }
-
-    const btn = document.getElementById("loginBtn");
-    btn.disabled = true;
-    btn.textContent = "যাচাই হচ্ছে...";
-
-    if (!state.ip && ipPromise) {
-      await Promise.race([ipPromise, new Promise(r => setTimeout(r, 2000))]);
-    }
-
     try {
-      const res = await apiPost({
-        action: "login",
-        phone: phone,
-        deviceId: state.deviceId,
-        deviceInfo: getDeviceInfo(),
-        ip: state.ip
+      const url = API_URL + '?action=init&pin=' + encodeURIComponent(pin) + (forceRefresh ? '&refresh=1' : '');
+      const res = await fetch(url, {
+        method: 'GET',
+        credentials: 'omit',
+        redirect: 'follow'
       });
-
-      if (res.ok) {
-        savePhoneLocal(res.employee);
-        openAttendanceScreen(res.employee, res.todaySummary);
-      } else {
-        showBox("loginMsg", res.error || "লগইন ব্যর্থ হয়েছে।");
-      }
-    } catch (err) {
-      showBox("loginMsg", err.message || "সংযোগ সমস্যা হয়েছে। আবার চেষ্টা করুন।");
-    } finally {
-      btn.disabled = false;
-      btn.textContent = "লগইন ও মোবাইল নিবন্ধন করুন";
-    }
-  }
-
-  function openAttendanceScreen(emp, todaySummary) {
-    state.todaySummary = todaySummary || state.todaySummary;
-    document.getElementById("empName").textContent = emp.name;
-    document.getElementById("empSub").textContent = emp.office ? (emp.office + " • " + emp.phone) : emp.phone;
-
-    document.getElementById("cntIn").textContent = state.todaySummary.checkInCount || 0;
-    document.getElementById("cntSite").textContent = state.todaySummary.siteLogsCount || 0;
-    document.getElementById("cntOut").textContent = state.todaySummary.checkOutCount || 0;
-
-    if ((state.todaySummary.totalToday || 0) === 0 || state.todaySummary.lastType === "Check-Out") {
-      selectType("Check-In");
-    } else {
-      selectType("Site Log");
-    }
-
-    resetCameraUI();
-    showScreen("attendanceScreen");
-    startCamera();
-  }
-
-  function selectType(type) {
-    state.type = type;
-    document.getElementById("btnIn").className = type === "Check-In" ? "active-in" : "";
-    document.getElementById("btnLog").className = type === "Site Log" ? "active-log" : "";
-    document.getElementById("btnOut").className = type === "Check-Out" ? "active-out" : "";
-  }
-
-  async function startCamera() {
-    stopCamera();
-    const video = document.getElementById("video");
-    const errEl = document.getElementById("camError");
-    errEl.classList.add("hidden");
-    video.classList.remove("hidden");
-
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      video.classList.add("hidden");
-      errEl.classList.remove("hidden");
-      errEl.textContent = "এই ব্রাউজার সরাসরি ক্যামেরা সাপোর্ট করে না। অনুগ্রহ করে HTTPS লিংকটি Chrome-এ ওপেন করুন।";
-      return;
-    }
-
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } },
-        audio: false
-      });
-      state.stream = stream;
-      video.srcObject = stream;
-      await video.play().catch(() => {});
-    } catch (err) {
-      video.classList.add("hidden");
-      errEl.classList.remove("hidden");
-      errEl.textContent = "ক্যামেরা চালু করা যায়নি। ব্রাউজারের Camera পারমিশন 'Allow' করে পেজটি রিফ্রেশ করুন।";
-    }
-  }
-
-  function stopCamera() {
-    if (state.stream) {
-      state.stream.getTracks().forEach(t => t.stop());
-      state.stream = null;
-    }
-  }
-
-  function resetCameraUI() {
-    state.selfieBase64 = "";
-    document.getElementById("previewImg").classList.add("hidden");
-    document.getElementById("photoSizeNote").classList.add("hidden");
-    document.getElementById("captureBtn").classList.remove("hidden");
-    document.getElementById("submitRow").classList.add("hidden");
-    document.getElementById("video").classList.remove("hidden");
-    hideBox("attMsg");
-  }
-
-  function captureSelfie() {
-    hideBox("attMsg");
-    const video = document.getElementById("video");
-    if (!state.stream || !video.videoWidth) {
-      showBox("attMsg", "ক্যামেরা এখনো প্রস্তুত নয়। ক্যামেরার অনুমতি দিন বা ১ সেকেন্ড অপেক্ষা করুন।");
-      return;
-    }
-
-    const canvas = document.getElementById("canvas");
-    const maxW = 640;
-    const scale = video.videoWidth > maxW ? (maxW / video.videoWidth) : 1;
-    canvas.width = Math.round(video.videoWidth * scale);
-    canvas.height = Math.round(video.videoHeight * scale);
-
-    const ctx = canvas.getContext("2d");
-    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-    const barH = 44;
-    ctx.fillStyle = "rgba(0,0,0,0.62)";
-    ctx.fillRect(0, canvas.height - barH, canvas.width, barH);
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 13px Arial, sans-serif";
-    const bdTime = new Date().toLocaleString("en-GB", { timeZone: "Asia/Dhaka", hour12: true });
-    ctx.fillText(state.employee.name + " | " + state.type + " | " + bdTime, 10, canvas.height - 25);
-    ctx.font = "11px Arial, sans-serif";
-    const gpsText = state.gps ? ("GPS: " + state.gps.lat + ", " + state.gps.lng + " (±" + state.gps.accuracy + "m)") : "GPS: Not Provided";
-    ctx.fillText(gpsText + " | IP: " + (state.ip || "Unknown"), 10, canvas.height - 9);
-
-    state.selfieBase64 = canvas.toDataURL("image/jpeg", 0.65);
-    const approxKB = Math.round((state.selfieBase64.length * 3) / 4 / 1024);
-
-    const img = document.getElementById("previewImg");
-    img.src = state.selfieBase64;
-    img.classList.remove("hidden");
-    video.classList.add("hidden");
-    stopCamera();
-
-    const sizeNote = document.getElementById("photoSizeNote");
-    sizeNote.textContent = "লাইভ সেলফি প্রস্তুত (~" + approxKB + " KB)";
-    sizeNote.classList.remove("hidden");
-
-    document.getElementById("captureBtn").classList.add("hidden");
-    document.getElementById("submitRow").classList.remove("hidden");
-  }
-
-  function retakeSelfie() {
-    resetCameraUI();
-    startCamera();
-  }
-
-  async function submitAttendance() {
-    hideBox("attMsg");
-    if (!state.selfieBase64) {
-      showBox("attMsg", "লাইভ সেলফি বাধ্যতামূলক! প্রথমে ছবি তুলুন।");
-      return;
-    }
-    if (REQUIRE_GPS && !state.gps) {
-      showBox("attMsg", "GPS লোকেশন বাধ্যতামূলক। Location 'Allow' করে Retry চাপুন।");
-      fetchGps();
-      return;
-    }
-
-    const submitBtn = document.getElementById("submitBtn");
-    submitBtn.disabled = true;
-    submitBtn.textContent = "সাবমিট হচ্ছে...";
-
-    if (!state.ip && ipPromise) {
-      await Promise.race([ipPromise, new Promise(r => setTimeout(r, 2000))]);
-    }
-
-    try {
-      const res = await apiPost({
-        action: "submit",
-        phone: state.employee.phone,
-        deviceId: state.deviceId,
-        deviceInfo: getDeviceInfo(),
-        type: state.type,
-        remarks: document.getElementById("remarksInput").value.trim(),
-        ip: state.ip,
-        lat: state.gps ? state.gps.lat : "",
-        lng: state.gps ? state.gps.lng : "",
-        accuracy: state.gps ? state.gps.accuracy : "",
-        selfieBase64: state.selfieBase64
-      });
-
-      if (res.ok) {
-        stopCamera();
-        state.todaySummary = res.todaySummary || state.todaySummary;
-        renderSuccess(res.record);
-        showScreen("successScreen");
-      } else {
-        if (res.resetLocal) {
-          clearPhoneLocal();
-          showScreen("loginScreen");
-          showBox("loginMsg", res.error || "ডিভাইস যাচাই ব্যর্থ হয়েছে।");
+      const data = await parseJsonResponse(res);
+      doneRefreshBtn();
+      if (data && data.authError) {
+        clearSavedStaffPin(data.error || 'ভুল Staff PIN।', true);
+        const pinInp = document.getElementById('staffPinInput');
+        if (pinInp) {
+          pinInp.classList.add('needs-fill');
+          pinInp.focus();
+        }
+        if (!silent) {
+          const container = document.getElementById('entriesContainer');
+          container.className = '';
+          container.innerHTML = '<div class="msg-err" style="max-width:760px;margin:0 auto;padding:12px;border-radius:8px;">ভুল Staff PIN! সঠিক পিন লিখে আবার চেষ্টা করুন।</div>';
         } else {
-          showBox("attMsg", res.error || "সাবমিট করা যায়নি। আবার চেষ্টা করুন।");
+          showMsg('ভুল Staff PIN। সঠিক পিন দিন।', false);
+        }
+        return;
+      }
+
+      if (!data || data.error) {
+        if (!silent) showLoadError(new Error((data && data.error) || 'ডেটা পাওয়া যায়নি'));
+        return;
+      }
+
+      saveStaffPin(pin);
+      saveInitCache(data);
+      if (!uiInitialized) {
+        initUI(data);
+      } else {
+        applySilentDirectoryRefresh(data);
+        if (forceRefresh && !silent) {
+          showMsg('✓ লোকেশন, কনট্রাক্টর, Sundry ও এমপ্লয়ি তালিকা আপডেট হয়েছে।', true);
         }
       }
     } catch (err) {
-      showBox("attMsg", err.message || "নেটওয়ার্ক সমস্যা হয়েছে। আবার Submit চাপুন।");
-    } finally {
-      submitBtn.disabled = false;
-      submitBtn.textContent = "✅ Submit করুন";
+      doneRefreshBtn();
+      if (!silent) showLoadError(err);
     }
   }
 
-  function renderSuccess(rec) {
-    const tbl = document.getElementById("summaryTable");
-    tbl.innerHTML = "";
-    const rows = [
-      ["নাম / নম্বর", rec.name],
-      ["ধরন", rec.logType],
-      ["সময়", rec.date + " (" + rec.time + ")"],
-      ["স্ট্যাটাস", rec.locationStatus],
-      ["IP অ্যাড্রেস", rec.ip],
-      ["ঠিকানা", rec.address]
-    ];
-    rows.forEach(([k, v]) => {
-      const tr = document.createElement("tr");
-      const td1 = document.createElement("td");
-      td1.textContent = k;
-      const td2 = document.createElement("td");
-      td2.textContent = v || "-";
-      tr.appendChild(td1);
-      tr.appendChild(td2);
-      tbl.appendChild(tr);
+  function applySilentDirectoryRefresh(data) {
+    KHULNA_LOCATIONS     = data.khulnaLocations || KHULNA_LOCATIONS;
+    CHITTAGONG_LOCATIONS = data.chittagongLocations || CHITTAGONG_LOCATIONS;
+    CONTRACTORS          = data.contractors || CONTRACTORS;
+    EMPLOYEES            = data.employees || EMPLOYEES;
+    SUNDRY_LOADING_LIST  = data.sundryLoadingPoints || SUNDRY_LOADING_LIST;
+    SUNDRY_GODOWN_LIST   = data.sundryGodowns || SUNDRY_GODOWN_LIST;
+
+    populateDatalist('sundryLoadingOptions', SUNDRY_LOADING_LIST);
+    populateDatalist('sundryGodownOptions', SUNDRY_GODOWN_LIST);
+
+    const empSel = document.getElementById('submittedBy');
+    const prevEmp = empSel.value;
+    empSel.innerHTML = buildOptions(EMPLOYEES, '-- আপনার নাম সিলেক্ট করুন --');
+    if (prevEmp && EMPLOYEES.includes(prevEmp)) empSel.value = prevEmp;
+
+    const zone = document.getElementById('zoneSelect').value;
+    const locOptions = buildLocationOptions(zone);
+    const conOptions = buildContractorOptions();
+
+    document.querySelectorAll('#entriesTbody .entry-row').forEach(row => {
+      const locSel = row.querySelector('.loc-select');
+      const prevLoc = locSel.value;
+      locSel.innerHTML = locOptions;
+      if (prevLoc) locSel.value = prevLoc;
+
+      const conSel = row.querySelector('.con-select');
+      const prevCon = conSel.value;
+      conSel.innerHTML = conOptions;
+      if (prevCon) conSel.value = prevCon;
     });
   }
 
-  function resetForNext() {
-    document.getElementById("remarksInput").value = "";
-    openAttendanceScreen(state.employee, state.todaySummary);
+  function showLoadError(err) {
+    const container = document.getElementById('entriesContainer');
+    container.className = '';
+    container.innerHTML =
+      '<div class="msg-err" style="max-width:760px;margin:0 auto;padding:12px;border-radius:8px;">ডেটা লোড ব্যর্থ: ' + escHtml(err.message || err) +
+      '<br><button type="button" class="retry-btn" onclick="loadInitialData(false)">আবার চেষ্টা করুন</button></div>';
+  }
+
+  function escHtml(val) {
+    return String(val == null ? '' : val)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function normKey(s) {
+    return String(s || '').toLowerCase().replace(/[^a-z0-9\u0980-\u09FF]/g, '');
+  }
+
+  function findBestMatch(query, list) {
+    const q = normKey(query);
+    if (!q || !list || list.length === 0) return '';
+    for (let i = 0; i < list.length; i++) {
+      if (normKey(list[i]) === q) return list[i];
+    }
+    for (let i = 0; i < list.length; i++) {
+      const k = normKey(list[i]);
+      if (k && (k.includes(q) || q.includes(k))) return list[i];
+    }
+    return '';
+  }
+
+  function autoMatchSundryLoadingPoint() {
+    const lp = document.getElementById('loadingPoint').value.trim();
+    const slpEl = document.getElementById('sundryLoadingPoint');
+    if (!lp) return;
+    const matched = findBestMatch(lp, SUNDRY_LOADING_LIST);
+    if (matched) slpEl.value = matched;
+  }
+
+  function onDefaultLoadingPointInput() {
+    autoMatchSundryLoadingPoint();
+    const defLp = document.getElementById('loadingPoint').value.trim();
+    const defSlp = document.getElementById('sundryLoadingPoint').value.trim();
+    document.querySelectorAll('#entriesTbody .entry-row').forEach(row => {
+      const rowLp = row.querySelector('.row-lp');
+      const rowSlp = row.querySelector('.row-slp');
+      if (rowLp && !rowLp.value.trim() && defLp) {
+        rowLp.value = defLp;
+        if (rowSlp && !rowSlp.value.trim() && defSlp) {
+          rowSlp.value = defSlp;
+        } else if (rowSlp && !rowSlp.value.trim()) {
+          autoMatchRowSundryLoadingPoint(rowLp);
+        }
+      }
+    });
+  }
+
+  function onDefaultSundryLoadingPointInput() {
+    const defSlp = document.getElementById('sundryLoadingPoint').value.trim();
+    if (!defSlp) return;
+    document.querySelectorAll('#entriesTbody .entry-row').forEach(row => {
+      const rowSlp = row.querySelector('.row-slp');
+      if (rowSlp && !rowSlp.value.trim()) {
+        rowSlp.value = defSlp;
+      }
+    });
+  }
+
+  function autoMatchRowSundryLoadingPoint(el) {
+    const row = el.closest('.entry-row');
+    if (!row) return;
+    const lpVal = el.value.trim();
+    const slpInput = row.querySelector('.row-slp');
+    if (!lpVal || !slpInput) return;
+    const matched = findBestMatch(lpVal, SUNDRY_LOADING_LIST);
+    if (matched) slpInput.value = matched;
+  }
+
+  function populateDMYDropdowns() {
+    const daySel = document.getElementById('dayInput');
+    for (let i = 1; i <= 31; i++) {
+      daySel.innerHTML += '<option value="' + i + '">' + i + '</option>';
+    }
+    const monthSel = document.getElementById('monthInput');
+    for (let i = 1; i <= 12; i++) {
+      monthSel.innerHTML += '<option value="' + i + '">' + i + '</option>';
+    }
+  }
+
+  function populateDatalist(id, list) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    let html = '';
+    (list || []).forEach(item => {
+      html += '<option value="' + escHtml(item) + '"></option>';
+    });
+    el.innerHTML = html;
+  }
+
+  function getActiveLocations() {
+    const zone = document.getElementById('zoneSelect').value;
+    return zone === 'Chittagong' ? CHITTAGONG_LOCATIONS : KHULNA_LOCATIONS;
+  }
+
+  function buildOptions(list, placeholder) {
+    let html = '<option value="">' + escHtml(placeholder) + '</option>';
+    (list || []).forEach(item => {
+      const safe = escHtml(item);
+      html += '<option value="' + safe + '">' + safe + '</option>';
+    });
+    return html;
+  }
+
+  function buildLocationOptions(zone) {
+    let html = '<option value="">-- ' + escHtml(zone) + ' Location --</option>';
+    html += '<option value="__MANUAL__">✎ হাতে লিখুন (Manual)</option>';
+    getActiveLocations().forEach(item => {
+      const safe = escHtml(item);
+      html += '<option value="' + safe + '">' + safe + '</option>';
+    });
+    return html;
+  }
+
+  function buildContractorOptions() {
+    let html = '<option value="">-- Contractor --</option>';
+    html += '<option value="__MANUAL__">✎ হাতে লিখুন (Manual)</option>';
+    CONTRACTORS.forEach(item => {
+      const safe = escHtml(item);
+      html += '<option value="' + safe + '">' + safe + '</option>';
+    });
+    return html;
+  }
+
+  function renderEntriesTableShell() {
+    const zone = document.getElementById('zoneSelect').value;
+    const container = document.getElementById('entriesContainer');
+    container.className = '';
+    container.innerHTML =
+      '<div class="table-box">' +
+        '<div class="table-head-bar">' +
+          '<span class="table-head-title">রেট এন্ট্রি টেবিল (Rate Entries)</span>' +
+          '<span class="table-head-hint">✎ বাটনে ক্লিক করে Location বা Contractor হাতে লেখা যাবে</span>' +
+        '</div>' +
+        '<div class="table-wrap">' +
+          '<table class="entry-table">' +
+            '<thead>' +
+              '<tr>' +
+                '<th class="c" style="width:38px;">#</th>' +
+                '<th style="min-width:125px;">Loading Point</th>' +
+                '<th style="min-width:135px;">Sundry Loading Pt</th>' +
+                '<th id="locColHeader" style="min-width:215px;">Location (' + escHtml(zone) + ')</th>' +
+                '<th style="min-width:175px;">Sundry Godown</th>' +
+                '<th style="min-width:195px;">Contractor Name</th>' +
+                '<th class="c" style="width:118px;">Market Rate (৳)</th>' +
+                '<th class="c" style="width:122px;">Contractor Rate (৳)</th>' +
+                '<th style="min-width:130px;">Remarks</th>' +
+                '<th class="c" style="width:42px;">✕</th>' +
+              '</tr>' +
+            '</thead>' +
+            '<tbody id="entriesTbody"></tbody>' +
+          '</table>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function initUI(data) {
+    KHULNA_LOCATIONS     = data.khulnaLocations || [];
+    CHITTAGONG_LOCATIONS = data.chittagongLocations || [];
+    CONTRACTORS          = data.contractors || [];
+    EMPLOYEES            = data.employees || [];
+    SUNDRY_LOADING_LIST  = data.sundryLoadingPoints || [];
+    SUNDRY_GODOWN_LIST   = data.sundryGodowns || [];
+
+    populateDatalist('sundryLoadingOptions', SUNDRY_LOADING_LIST);
+    populateDatalist('sundryGodownOptions', SUNDRY_GODOWN_LIST);
+
+    document.getElementById('dayInput').value = data.day;
+    document.getElementById('monthInput').value = data.month;
+    document.getElementById('yearInput').value = data.year;
+
+    const savedZone = localStorage.getItem('truckRateZone');
+    if (savedZone === 'Chittagong' || savedZone === 'Khulna') {
+      document.getElementById('zoneSelect').value = savedZone;
+    }
+
+    const savedClient = localStorage.getItem('truckRateClient');
+    if (savedClient === 'BADC' || savedClient === 'BCIC') {
+      document.getElementById('clientSelect').value = savedClient;
+    }
+
+    const empSel = document.getElementById('submittedBy');
+    empSel.innerHTML = buildOptions(EMPLOYEES, '-- আপনার নাম সিলেক্ট করুন --');
+    const savedName = localStorage.getItem('truckRateEmployeeName');
+    if (savedName && EMPLOYEES.includes(savedName)) {
+      empSel.value = savedName;
+    }
+
+    renderEntriesTableShell();
+    document.getElementById('addRowBtn').style.display = 'block';
+    document.getElementById('sigSection').style.display = 'block';
+
+    resizeSigCanvas(true);
+    uiInitialized = true;
+
+    addEntryCard();
+  }
+
+  function onZoneChange() {
+    const zone = document.getElementById('zoneSelect').value;
+    localStorage.setItem('truckRateZone', zone);
+    const locOptions = buildLocationOptions(zone);
+
+    const locHeader = document.getElementById('locColHeader');
+    if (locHeader) locHeader.textContent = 'Location (' + zone + ')';
+
+    document.querySelectorAll('#entriesTbody .entry-row').forEach(row => {
+      const locField = row.querySelector('.loc-field');
+      const sel = locField.querySelector('.loc-select');
+      const man = locField.querySelector('.loc-manual');
+      const btn = locField.querySelector('.loc-toggle-btn');
+
+      const isManual = (man.style.display !== 'none');
+      sel.innerHTML = locOptions;
+      sel.classList.remove('needs-fill');
+      if (isManual) {
+        sel.value = '__MANUAL__';
+      } else {
+        man.value = '';
+        btn.textContent = '✎';
+        const sgEl = row.querySelector('.sundry-godown');
+        if (sgEl) sgEl.value = '';
+      }
+    });
+    updateCounter();
+  }
+
+  function addEntryCard() {
+    let tbody = document.getElementById('entriesTbody');
+    if (!tbody) {
+      renderEntriesTableShell();
+      tbody = document.getElementById('entriesTbody');
+    }
+    const zone = document.getElementById('zoneSelect').value;
+    const tr = document.createElement('tr');
+    tr.className = 'entry-row';
+
+    tr.innerHTML =
+      '<td class="sl-cell"><span class="row-sl"></span></td>' +
+      '<td>' +
+        '<input type="text" class="row-lp" placeholder="যেমন: Noapara" value="' + escHtml(document.getElementById('loadingPoint') ? document.getElementById('loadingPoint').value.trim() : '') + '" oninput="autoMatchRowSundryLoadingPoint(this); updateCounter();">' +
+      '</td>' +
+      '<td>' +
+        '<input type="text" class="row-slp" list="sundryLoadingOptions" placeholder="Sundry Loading" value="' + escHtml(document.getElementById('sundryLoadingPoint') ? document.getElementById('sundryLoadingPoint').value.trim() : '') + '">' +
+      '</td>' +
+      '<td class="loc-field">' +
+        '<div class="cell-inline">' +
+          '<select class="loc-select" onchange="handleLocationSelect(this)">' + buildLocationOptions(zone) + '</select>' +
+          '<button type="button" class="mini-toggle loc-toggle-btn" onclick="toggleManualLocation(this)" title="হাতে লিখুন / ড্রপডাউন">✎</button>' +
+        '</div>' +
+        '<input type="text" class="loc-manual manual-input" style="display:none;" placeholder="Location হাতে লিখুন..." oninput="autoMatchCardSundryGodown(this); updateCounter();">' +
+      '</td>' +
+      '<td>' +
+        '<input type="text" class="sundry-godown" list="sundryGodownOptions" placeholder="Sundry Godown">' +
+      '</td>' +
+      '<td class="con-field">' +
+        '<div class="cell-inline">' +
+          '<select class="con-select" onchange="handleContractorSelect(this)">' + buildContractorOptions() + '</select>' +
+          '<button type="button" class="mini-toggle con-toggle-btn" onclick="toggleManualContractor(this)" title="হাতে লিখুন / ড্রপডাউন">✎</button>' +
+        '</div>' +
+        '<input type="text" class="con-manual manual-input" style="display:none;" placeholder="Contractor হাতে লিখুন..." oninput="updateCounter()">' +
+      '</td>' +
+      '<td>' +
+        '<input type="number" inputmode="decimal" step="any" class="m-rate num-input" placeholder="মার্কেট রেট" oninput="updateCounter()">' +
+      '</td>' +
+      '<td>' +
+        '<input type="number" inputmode="decimal" step="any" class="c-rate num-input" placeholder="কনট্রাক্টর রেট" oninput="updateCounter()">' +
+      '</td>' +
+      '<td>' +
+        '<input type="text" class="remarks" placeholder="মন্তব্য">' +
+      '</td>' +
+      '<td class="act-cell">' +
+        '<button type="button" class="remove-btn" onclick="removeCard(this)" title="মুছুন">✕</button>' +
+      '</td>';
+
+    tbody.appendChild(tr);
+    renumberCards();
+    updateCounter();
+  }
+
+  function autoMatchCardSundryGodown(el) {
+    const row = el.closest('.entry-row');
+    if (!row) return;
+    const selLoc = row.querySelector('.loc-select').value;
+    const manLoc = row.querySelector('.loc-manual').value.trim();
+    const loc = (selLoc === '__MANUAL__' || manLoc !== '') ? manLoc : selLoc;
+    const sgInput = row.querySelector('.sundry-godown');
+    if (!loc || !sgInput) return;
+    const matched = findBestMatch(loc, SUNDRY_GODOWN_LIST);
+    if (matched) sgInput.value = matched;
+  }
+
+  function handleLocationSelect(sel) {
+    const field = sel.closest('.loc-field');
+    sel.classList.remove('needs-fill');
+    const manualInput = field.querySelector('.loc-manual');
+    const btn = field.querySelector('.loc-toggle-btn');
+
+    if (sel.value === '__MANUAL__') {
+      manualInput.style.display = 'block';
+      manualInput.focus();
+      btn.textContent = '☰';
+    } else {
+      manualInput.style.display = 'none';
+      manualInput.value = '';
+      btn.textContent = '✎';
+      autoMatchCardSundryGodown(sel);
+    }
+    updateCounter();
+  }
+
+  function toggleManualLocation(btn) {
+    const field = btn.closest('.loc-field');
+    const sel = field.querySelector('.loc-select');
+    const manualInput = field.querySelector('.loc-manual');
+
+    if (manualInput.style.display === 'none') {
+      sel.value = '__MANUAL__';
+      manualInput.style.display = 'block';
+      manualInput.focus();
+      btn.textContent = '☰';
+    } else {
+      sel.selectedIndex = 0;
+      manualInput.style.display = 'none';
+      manualInput.value = '';
+      btn.textContent = '✎';
+    }
+    updateCounter();
+  }
+
+  function handleContractorSelect(sel) {
+    const field = sel.closest('.con-field');
+    const manualInput = field.querySelector('.con-manual');
+    const btn = field.querySelector('.con-toggle-btn');
+
+    if (sel.value === '__MANUAL__') {
+      manualInput.style.display = 'block';
+      manualInput.focus();
+      btn.textContent = '☰';
+    } else {
+      manualInput.style.display = 'none';
+      manualInput.value = '';
+      btn.textContent = '✎';
+    }
+    updateCounter();
+  }
+
+  function toggleManualContractor(btn) {
+    const field = btn.closest('.con-field');
+    const sel = field.querySelector('.con-select');
+    const manualInput = field.querySelector('.con-manual');
+
+    if (manualInput.style.display === 'none') {
+      sel.value = '__MANUAL__';
+      manualInput.style.display = 'block';
+      manualInput.focus();
+      btn.textContent = '☰';
+    } else {
+      sel.selectedIndex = 0;
+      manualInput.style.display = 'none';
+      manualInput.value = '';
+      btn.textContent = '✎';
+    }
+    updateCounter();
+  }
+
+  function removeCard(btn) {
+    const rows = document.querySelectorAll('#entriesTbody .entry-row');
+    if (rows.length <= 1) {
+      const row = btn.closest('.entry-row');
+      const rowLpInp = row.querySelector('.row-lp');
+      if (rowLpInp) rowLpInp.value = (document.getElementById('loadingPoint') && document.getElementById('loadingPoint').value.trim()) || '';
+      if (rowLpInp) rowLpInp.classList.remove('needs-fill');
+      const rowSlpInp = row.querySelector('.row-slp');
+      if (rowSlpInp) rowSlpInp.value = (document.getElementById('sundryLoadingPoint') && document.getElementById('sundryLoadingPoint').value.trim()) || '';
+      row.querySelector('.loc-select').selectedIndex = 0;
+      row.querySelector('.loc-select').classList.remove('needs-fill');
+      const manLoc = row.querySelector('.loc-manual');
+      manLoc.value = '';
+      manLoc.style.display = 'none';
+      row.querySelector('.loc-toggle-btn').textContent = '✎';
+
+      row.querySelector('.sundry-godown').value = '';
+
+      row.querySelector('.con-select').selectedIndex = 0;
+      const manCon = row.querySelector('.con-manual');
+      manCon.value = '';
+      manCon.style.display = 'none';
+      row.querySelector('.con-toggle-btn').textContent = '✎';
+
+      row.querySelector('.m-rate').value = '';
+      row.querySelector('.c-rate').value = '';
+      row.querySelector('.remarks').value = '';
+    } else {
+      btn.closest('.entry-row').remove();
+    }
+    renumberCards();
+    updateCounter();
+  }
+
+  function renumberCards() {
+    document.querySelectorAll('#entriesTbody .entry-row').forEach((row, i) => {
+      const sl = row.querySelector('.row-sl');
+      if (sl) sl.textContent = i + 1;
+    });
+  }
+
+  function updateCounter() {
+    let validCount = 0;
+    let hasPositiveRate = false;
+    let allSmallBag = true;
+    document.querySelectorAll('#entriesTbody .entry-row').forEach(row => {
+      const selLoc = row.querySelector('.loc-select').value;
+      const manLoc = row.querySelector('.loc-manual').value.trim();
+      const loc = (selLoc === '__MANUAL__' || manLoc !== '') ? manLoc : selLoc;
+      const mRate = row.querySelector('.m-rate').value.trim();
+      const cRate = row.querySelector('.c-rate').value.trim();
+      if (loc && (mRate !== '' || cRate !== '')) validCount++;
+      const mNum = mRate !== '' ? Number(mRate) : 0;
+      const cNum = cRate !== '' ? Number(cRate) : 0;
+      if (mRate !== '' && !isNaN(mNum) && mNum > 0) {
+        hasPositiveRate = true;
+        if (mNum >= 150) allSmallBag = false;
+      }
+      if (cRate !== '' && !isNaN(cNum) && cNum > 0) {
+        hasPositiveRate = true;
+        if (cNum >= 150) allSmallBag = false;
+      }
+    });
+    const unitSel = document.getElementById('defaultUnit');
+    if (unitSel && hasPositiveRate && (unitSel.value === 'Per MT' || unitSel.value === 'Per Bag')) {
+      unitSel.value = allSmallBag ? 'Per Bag' : 'Per MT';
+    }
+    document.getElementById('entryCounter').textContent = 'প্রস্তুত এন্ট্রি: ' + validCount + 'টি';
+  }
+
+  // ============================================================
+  // DIGITAL SIGNATURE PAD (SVG Vector Path Capture)
+  // ============================================================
+  function initSignaturePad() {
+    sigCanvas = document.getElementById('sigCanvas');
+    sigCtx = sigCanvas.getContext('2d');
+
+    const getPos = (e) => {
+      const rect = sigCanvas.getBoundingClientRect();
+      const touch = e.touches && e.touches[0];
+      const clientX = touch ? touch.clientX : e.clientX;
+      const clientY = touch ? touch.clientY : e.clientY;
+      return {
+        x: Math.round((clientX - rect.left) * 10) / 10,
+        y: Math.round((clientY - rect.top) * 10) / 10
+      };
+    };
+
+    const startDraw = (e) => {
+      if (e.cancelable) e.preventDefault();
+      isDrawing = true;
+      sigCanvas.classList.remove('needs-fill');
+      const p = getPos(e);
+      currentPath = [p];
+      sigCtx.beginPath();
+      sigCtx.moveTo(p.x, p.y);
+    };
+
+    const moveDraw = (e) => {
+      if (!isDrawing) return;
+      if (e.cancelable) e.preventDefault();
+      const p = getPos(e);
+      currentPath.push(p);
+      sigCtx.lineTo(p.x, p.y);
+      sigCtx.stroke();
+    };
+
+    const endDraw = () => {
+      if (!isDrawing) return;
+      isDrawing = false;
+      if (currentPath.length > 0) {
+        let d = 'M' + currentPath[0].x + ' ' + currentPath[0].y;
+        if (currentPath.length === 1) {
+          d += ' L' + (currentPath[0].x + 0.5) + ' ' + (currentPath[0].y + 0.5);
+        } else {
+          for (let i = 1; i < currentPath.length; i++) {
+            d += ' L' + currentPath[i].x + ' ' + currentPath[i].y;
+          }
+        }
+        signaturePaths.push(d);
+      }
+      currentPath = [];
+    };
+
+    sigCanvas.addEventListener('mousedown', startDraw);
+    sigCanvas.addEventListener('mousemove', moveDraw);
+    window.addEventListener('mouseup', endDraw);
+
+    sigCanvas.addEventListener('touchstart', startDraw, { passive: false });
+    sigCanvas.addEventListener('touchmove', moveDraw, { passive: false });
+    sigCanvas.addEventListener('touchend', endDraw);
+  }
+
+  function resizeSigCanvas(force) {
+    if (!sigCanvas) return;
+    const rect = sigCanvas.getBoundingClientRect();
+    if (!rect.width) return;
+    if (!force && Math.abs(rect.width - lastCanvasW) < 4) return;
+    lastCanvasW = rect.width;
+    const dpr = window.devicePixelRatio || 1;
+    sigCanvas.width = Math.round(rect.width * dpr);
+    sigCanvas.height = Math.round(rect.height * dpr);
+    sigCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    sigCtx.strokeStyle = '#0f172a';
+    sigCtx.lineWidth = 2.2;
+    sigCtx.lineCap = 'round';
+    sigCtx.lineJoin = 'round';
+    redrawSignature();
+  }
+
+  function redrawSignature() {
+    if (!sigCtx) return;
+    sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+    signaturePaths.forEach(d => {
+      const parts = d.split(/[ML]/).filter(Boolean);
+      if (parts.length === 0) return;
+      sigCtx.beginPath();
+      parts.forEach((pt, idx) => {
+        const coords = pt.trim().split(/\s+/).map(Number);
+        if (idx === 0) sigCtx.moveTo(coords[0], coords[1]);
+        else sigCtx.lineTo(coords[0], coords[1]);
+      });
+      sigCtx.stroke();
+    });
+  }
+
+  function clearSignature() {
+    signaturePaths = [];
+    currentPath = [];
+    if (sigCtx && sigCanvas) {
+      sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+    }
+  }
+
+  function triggerPdfDownload(base64Str, fileName) {
+    if (!base64Str) return;
+    try {
+      const bin = atob(base64Str);
+      const len = bin.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      const blob = new Blob([bytes], { type: 'application/pdf' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName || 'Daily_Truck_Rate_Statement.pdf';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 1500);
+    } catch (e) {
+      console.error('PDF download error:', e);
+    }
+  }
+
+  async function submitAll() {
+    const pin = getActiveStaffPin() || getSavedStaffPin();
+    if (!pin) {
+      showMsg('অনুগ্রহ করে আগে উপরের বক্সে Staff PIN লিখুন।', false);
+      const pinInp = document.getElementById('staffPinInput');
+      if (pinInp) {
+        pinInp.classList.add('needs-fill');
+        pinInp.focus();
+      }
+      return;
+    }
+    const day                = document.getElementById('dayInput').value;
+    const month              = document.getElementById('monthInput').value;
+    const year               = document.getElementById('yearInput').value.trim();
+    const zone               = document.getElementById('zoneSelect').value;
+    const client             = document.getElementById('clientSelect').value;
+    const loadingPoint       = document.getElementById('loadingPoint').value.trim();
+    const sundryLoadingPoint = document.getElementById('sundryLoadingPoint').value.trim();
+    const submittedBy        = document.getElementById('submittedBy').value.trim();
+    const defaultUnit        = document.getElementById('defaultUnit').value;
+
+    if (!day || !month || !year) { showMsg('দয়া করে D, M এবং Year ঠিকমতো দিন।', false); return; }
+    if (!submittedBy) { showMsg('দয়া করে ড্রপডাউন থেকে আপনার নাম সিলেক্ট করুন।', false); return; }
+    if (signaturePaths.length === 0) { showMsg('অনুগ্রহ করে নিচের বক্সে ডিজিটাল স্বাক্ষর দিন।', false); return; }
+
+    localStorage.setItem('truckRateZone', zone);
+    localStorage.setItem('truckRateClient', client);
+    localStorage.setItem('truckRateEmployeeName', submittedBy);
+
+    const entries = [];
+    let missingRowLp = false;
+    document.querySelectorAll('#entriesTbody .entry-row').forEach(row => {
+      const selLoc = row.querySelector('.loc-select').value;
+      const manLoc = row.querySelector('.loc-manual').value.trim();
+      const locationName = (selLoc === '__MANUAL__' || manLoc !== '') ? manLoc : selLoc;
+      const rowLpInput = row.querySelector('.row-lp');
+      const rowLp = (rowLpInput ? rowLpInput.value.trim() : '') || loadingPoint;
+      const rowSlp = (row.querySelector('.row-slp') ? row.querySelector('.row-slp').value.trim() : '') || sundryLoadingPoint;
+
+      const sundryGodown = row.querySelector('.sundry-godown').value.trim();
+
+      const selCon = row.querySelector('.con-select').value;
+      const manCon = row.querySelector('.con-manual').value.trim();
+      const contractorName = (selCon === '__MANUAL__' || manCon !== '') ? manCon : selCon;
+
+      const mRate   = row.querySelector('.m-rate').value.trim();
+      const cRate   = row.querySelector('.c-rate').value.trim();
+      const remarks = row.querySelector('.remarks').value.trim();
+
+      if (locationName && (mRate !== '' || cRate !== '')) {
+        if (!rowLp) {
+          missingRowLp = true;
+          if (rowLpInput) rowLpInput.classList.add('needs-fill');
+        }
+        const mNum = mRate !== '' ? Number(mRate) : 0;
+        const cNum = cRate !== '' ? Number(cRate) : 0;
+        const hasM = (mRate !== '' && !isNaN(mNum) && mNum > 0);
+        const hasC = (cRate !== '' && !isNaN(cNum) && cNum > 0);
+        const rowIsSmallBag = (hasM || hasC) && (!hasM || mNum < 150) && (!hasC || cNum < 150);
+        const rowUnit = (rowIsSmallBag && (defaultUnit === '' || defaultUnit === 'Per MT')) ? 'Per Bag' : defaultUnit;
+        entries.push({
+          loadingPoint: rowLp,
+          sundryLoadingPoint: rowSlp,
+          location: locationName,
+          sundryGodown: sundryGodown,
+          contractor: contractorName,
+          marketRate: mRate,
+          contractorRate: cRate,
+          unit: rowUnit,
+          remarks: remarks
+        });
+      }
+    });
+
+    if (entries.length === 0) {
+      showMsg('অন্তত একটি Location সিলেক্ট (অথবা হাতে লিখে) করে Market বা Contractor Rate দিন।', false);
+      return;
+    }
+    if (missingRowLp) {
+      showMsg('দয়া করে প্রতিটি রো-তে Loading Point লিখুন।', false);
+      return;
+    }
+
+    const payload = {
+      pin: pin,
+      day: day,
+      month: month,
+      year: year,
+      zone: zone,
+      client: client,
+      loadingPoint: loadingPoint,
+      sundryLoadingPoint: sundryLoadingPoint,
+      submittedBy: submittedBy,
+      signaturePaths: signaturePaths,
+      entries: entries
+    };
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'সেভ ও PDF তৈরি হচ্ছে...';
+
+    try {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        credentials: 'omit',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const res = await parseJsonResponse(response);
+
+      btn.disabled = false;
+      btn.textContent = 'Submit & Download 3 PDFs';
+      if (res && res.authError) {
+        clearSavedStaffPin(res.message || 'ভুল Staff PIN।', true);
+        const pinInp = document.getElementById('staffPinInput');
+        if (pinInp) {
+          pinInp.classList.add('needs-fill');
+          pinInp.focus();
+        }
+        showMsg(res.message || 'ভুল Staff PIN।', false);
+        return;
+      }
+
+      if (res && res.success) {
+        saveStaffPin(pin);
+        let htmlMsg = '✓ ' + escHtml(res.message || ('সফলভাবে ' + res.count + 'টি এন্ট্রি ও PDF জমা হয়েছে!'));
+        const marketUrl = res.marketPdfUrl || res.contractorPdfUrl;
+        if (marketUrl) {
+          htmlMsg += '<br><a class="pdf-link-btn" href="' + escHtml(marketUrl) + '" target="_blank" rel="noopener">1. Daily Market Rate PDF (Drive)</a>';
+        }
+        const stmtUrl = res.statementPdfUrl || res.internalPdfUrl || res.pdfUrl;
+        if (stmtUrl) {
+          htmlMsg += '<br><a class="pdf-link-btn" href="' + escHtml(stmtUrl) + '" target="_blank" rel="noopener" style="margin-left:4px;">2. Daily Truck Rate Statement PDF (Drive)</a>';
+        }
+        if (res.comparisonPdfUrl) {
+          htmlMsg += '<br><a class="pdf-link-btn" href="' + escHtml(res.comparisonPdfUrl) + '" target="_blank" rel="noopener" style="margin-left:4px;">3. Daily Truck Rate Comparison PDF (Drive)</a>';
+        }
+        showMsg(htmlMsg, true, true);
+        const mktBase64 = res.marketPdfBase64 || res.contractorPdfBase64;
+        if (mktBase64) {
+          triggerPdfDownload(mktBase64, res.marketFileName || res.contractorFileName);
+        }
+        const stmtBase64 = res.statementPdfBase64 || res.internalPdfBase64 || res.pdfBase64;
+        if (stmtBase64) {
+          setTimeout(() => triggerPdfDownload(stmtBase64, res.statementFileName || res.internalFileName || res.fileName), 650);
+        }
+        if (res.comparisonPdfBase64) {
+          setTimeout(() => triggerPdfDownload(res.comparisonPdfBase64, res.comparisonFileName), 1300);
+        }
+        document.querySelectorAll('.needs-fill').forEach(el => el.classList.remove('needs-fill'));
+        const tbody = document.getElementById('entriesTbody');
+        if (tbody) tbody.innerHTML = '';
+        addEntryCard();
+        clearSignature();
+
+        const sfText = document.getElementById('smartFillText');
+        if (sfText) sfText.value = '';
+        clearSmartFile();
+        const sfRep = document.getElementById('smartFillReport');
+        if (sfRep) { sfRep.style.display = 'none'; sfRep.innerHTML = ''; }
+      } else {
+        showMsg((res && res.message) || 'সেভ করা যায়নি।', false);
+      }
+    } catch (err) {
+      btn.disabled = false;
+      btn.textContent = 'Submit & Download 3 PDFs';
+      showMsg('ত্রুটি হয়েছে: ' + (err.message || err), false);
+    }
+  }
+
+  function attachClearHighlightListeners() {
+    ['staffPinInput', 'dayInput', 'monthInput', 'yearInput', 'zoneSelect', 'clientSelect', 'loadingPoint', 'sundryLoadingPoint', 'defaultUnit', 'submittedBy'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', () => el.classList.remove('needs-fill'));
+      el.addEventListener('change', () => el.classList.remove('needs-fill'));
+    });
+  }
+
+  function setSmartBtnBusy(busy, label) {
+    const pBtn = document.getElementById('processSmartBtn');
+    if (!pBtn) return;
+    pBtn.disabled = Boolean(busy);
+    pBtn.textContent = label || (busy ? 'ফাইল প্রস্তুত হচ্ছে...' : 'Process');
+  }
+
+  function handleSmartFileSelect(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+    const isImg = file.type.startsWith('image/');
+    if (!isPdf && !isImg) {
+      showMsg('শুধু ছবি (JPG/PNG) অথবা PDF ফাইল আপলোড করা যাবে।', false);
+      ev.target.value = '';
+      return;
+    }
+
+    const mySeq = ++smartFileLoadSeq;
+    const pill = document.getElementById('smartFilePill');
+    const nameEl = document.getElementById('smartFileName');
+    nameEl.textContent = 'প্রসেস হচ্ছে: ' + file.name;
+    pill.style.display = 'inline-flex';
+    setSmartBtnBusy(true, 'ফাইল প্রস্তুত হচ্ছে...');
+
+    if (isPdf) {
+      if (file.size > 5 * 1024 * 1024) {
+        showMsg('PDF ফাইল ৫ MB-এর কম হতে হবে।', false);
+        clearSmartFile();
+        return;
+      }
+      const reader = new FileReader();
+      reader.onerror = () => {
+        if (mySeq !== smartFileLoadSeq) return;
+        showMsg('PDF ফাইল পড়া যায়নি। আবার চেষ্টা করুন।', false);
+        clearSmartFile();
+      };
+      reader.onload = () => {
+        if (mySeq !== smartFileLoadSeq) return;
+        const res = String(reader.result || '');
+        SMART_FILE_B64  = res.replace(/^data:[^;]+;base64,/, '');
+        SMART_FILE_MIME = 'application/pdf';
+        SMART_FILE_NAME = file.name;
+        nameEl.textContent = 'PDF: ' + file.name;
+        setSmartBtnBusy(false, 'Process');
+      };
+      reader.readAsDataURL(file);
+    } else {
+      compressImageToJpeg(file, 1600, 0.82).then(out => {
+        if (mySeq !== smartFileLoadSeq) return;
+        SMART_FILE_B64  = out.base64;
+        SMART_FILE_MIME = 'image/jpeg';
+        SMART_FILE_NAME = file.name;
+        nameEl.textContent = 'IMG: ' + file.name;
+        setSmartBtnBusy(false, 'Process');
+      }).catch(err => {
+        if (mySeq !== smartFileLoadSeq) return;
+        showMsg('ছবি পড়া যায়নি: ' + err.message, false);
+        clearSmartFile();
+      });
+    }
+  }
+
+  function compressImageToJpeg(file, maxDim, quality) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('File read failed'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('Invalid image'));
+        img.onload = () => {
+          let w = img.width, h = img.height;
+          if (w > maxDim || h > maxDim) {
+            if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+            else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+          }
+          const c = document.createElement('canvas');
+          c.width = w;
+          c.height = h;
+          const cx = c.getContext('2d');
+          cx.fillStyle = '#ffffff';
+          cx.fillRect(0, 0, w, h);
+          cx.drawImage(img, 0, 0, w, h);
+          const dataUrl = c.toDataURL('image/jpeg', quality);
+          resolve({ base64: dataUrl.replace(/^data:[^;]+;base64,/, '') });
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function clearSmartFile() {
+    smartFileLoadSeq++;
+    SMART_FILE_B64  = '';
+    SMART_FILE_MIME = '';
+    SMART_FILE_NAME = '';
+    const inp = document.getElementById('smartFillFile');
+    if (inp) inp.value = '';
+    const pill = document.getElementById('smartFilePill');
+    if (pill) pill.style.display = 'none';
+    setSmartBtnBusy(false, 'Process');
+  }
+
+  async function runSmartFill() {
+    const pin = getActiveStaffPin() || getSavedStaffPin();
+    if (!pin) {
+      showMsg('অনুগ্রহ করে আগে উপরের বক্সে Staff PIN লিখুন।', false);
+      const pinInp = document.getElementById('staffPinInput');
+      if (pinInp) {
+        pinInp.classList.add('needs-fill');
+        pinInp.focus();
+      }
+      return;
+    }
+    const text = document.getElementById('smartFillText').value.trim();
+    const convertBagToMt = document.getElementById('convertBagToMt').checked;
+
+    if (!text && !SMART_FILE_B64) {
+      showMsg('অনুগ্রহ করে Smart Fill বক্সে রেট পেস্ট করুন অথবা ছবি/PDF আপলোড করুন।', false);
+      return;
+    }
+
+    const rep = document.getElementById('smartFillReport');
+    setSmartBtnBusy(true, 'প্রসেস হচ্ছে...');
+    rep.style.display = 'none';
+    if (!uiInitialized) {
+      await loadInitialData(false, true);
+      if (!uiInitialized) {
+        setSmartBtnBusy(false, 'Process');
+        return;
+      }
+    }
+
+    const payload = {
+      action: 'smartFill',
+      pin: pin,
+      text: text,
+      fileBase64: SMART_FILE_B64,
+      fileMimeType: SMART_FILE_MIME,
+      fileName: SMART_FILE_NAME,
+      convertBagToMt: convertBagToMt
+    };
+
+    try {
+      const response = await fetch(API_URL, {
+        method: 'POST',
+        credentials: 'omit',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const res = await parseJsonResponse(response);
+
+      setSmartBtnBusy(false, 'Process');
+      if (res && res.authError) {
+        clearSavedStaffPin(res.message || 'ভুল Staff PIN।', true);
+        const pinInp = document.getElementById('staffPinInput');
+        if (pinInp) {
+          pinInp.classList.add('needs-fill');
+          pinInp.focus();
+        }
+        showMsg(res.message || 'ভুল Staff PIN।', false);
+        return;
+      }
+      if (res && res.success && res.data) {
+        saveStaffPin(pin);
+        applySmartFillResult(res.data);
+      } else {
+        showMsg((res && res.message) || 'ডেটা প্রসেস করা যায়নি।', false);
+      }
+    } catch (err) {
+      setSmartBtnBusy(false, 'Process');
+      showMsg('প্রসেস ত্রুটি: ' + (err.message || err), false);
+    }
+  }
+
+  function applySmartFillResult(d) {
+    document.querySelectorAll('.needs-fill').forEach(el => el.classList.remove('needs-fill'));
+
+    if (d.day)   document.getElementById('dayInput').value = d.day;
+    if (d.month) document.getElementById('monthInput').value = d.month;
+    if (d.year)  document.getElementById('yearInput').value = d.year;
+
+    if (d.zone === 'Khulna' || d.zone === 'Chittagong') {
+      document.getElementById('zoneSelect').value = d.zone;
+      onZoneChange();
+    }
+    if (d.client === 'BADC' || d.client === 'BCIC') {
+      document.getElementById('clientSelect').value = d.client;
+    }
+    if (d.loadingPoint) {
+      document.getElementById('loadingPoint').value = d.loadingPoint;
+    }
+    if (d.sundryLoadingPoint) {
+      document.getElementById('sundryLoadingPoint').value = d.sundryLoadingPoint;
+    } else if (d.loadingPoint) {
+      autoMatchSundryLoadingPoint();
+    }
+    if (d.unit) {
+      document.getElementById('defaultUnit').value = d.unit;
+    }
+    if (d.submittedBy && EMPLOYEES.includes(d.submittedBy)) {
+      document.getElementById('submittedBy').value = d.submittedBy;
+    }
+
+    let tbody = document.getElementById('entriesTbody');
+    if (!tbody) {
+      renderEntriesTableShell();
+      tbody = document.getElementById('entriesTbody');
+    }
+    tbody.innerHTML = '';
+
+    const entries = Array.isArray(d.entries) ? d.entries : [];
+    entries.forEach(item => {
+      addEntryCard();
+      const rows = tbody.querySelectorAll('.entry-row');
+      const row = rows[rows.length - 1];
+      const rowLpEl = row.querySelector('.row-lp');
+      const rowSlpEl = row.querySelector('.row-slp');
+      const targetLp = item.loadingPoint || d.loadingPoint || '';
+      if (rowLpEl) rowLpEl.value = targetLp;
+      if (rowSlpEl) {
+        if (item.sundryLoadingPoint) {
+          rowSlpEl.value = item.sundryLoadingPoint;
+        } else if (targetLp) {
+          autoMatchRowSundryLoadingPoint(rowLpEl);
+          if (!rowSlpEl.value && d.sundryLoadingPoint) rowSlpEl.value = d.sundryLoadingPoint;
+        } else if (d.sundryLoadingPoint) {
+          rowSlpEl.value = d.sundryLoadingPoint;
+        }
+      }
+
+      const locSel = row.querySelector('.loc-select');
+      const locMan = row.querySelector('.loc-manual');
+      const locBtn = row.querySelector('.loc-toggle-btn');
+
+      const hasExactOpt = Array.from(locSel.options).some(o => o.value === item.location);
+      if (hasExactOpt && !item.isManualLocation) {
+        locSel.value = item.location;
+        locMan.style.display = 'none';
+        locMan.value = '';
+        locBtn.textContent = '✎';
+      } else {
+        locSel.value = '__MANUAL__';
+        locMan.style.display = 'block';
+        locMan.value = item.location || '';
+        locBtn.textContent = '☰';
+      }
+
+      if (item.ambiguous) {
+        locSel.classList.add('needs-fill');
+      }
+
+      const sgEl = row.querySelector('.sundry-godown');
+      sgEl.value = item.sundryGodown || '';
+      if (!sgEl.value) autoMatchCardSundryGodown(locSel);
+
+      if (item.contractor) {
+        const conSel = row.querySelector('.con-select');
+        const conMan = row.querySelector('.con-manual');
+        const conBtn = row.querySelector('.con-toggle-btn');
+        const hasConOpt = Array.from(conSel.options).some(o => o.value === item.contractor);
+        if (hasConOpt && !item.isManualContractor) {
+          conSel.value = item.contractor;
+          conMan.style.display = 'none';
+          conMan.value = '';
+          conBtn.textContent = '✎';
+        } else {
+          conSel.value = '__MANUAL__';
+          conMan.style.display = 'block';
+          conMan.value = item.contractor;
+          conBtn.textContent = '☰';
+        }
+      }
+
+      if (item.marketRate !== '' && item.marketRate !== null && item.marketRate !== undefined) {
+        row.querySelector('.m-rate').value = item.marketRate;
+      }
+      if (item.contractorRate !== '' && item.contractorRate !== null && item.contractorRate !== undefined) {
+        row.querySelector('.c-rate').value = item.contractorRate;
+      }
+      if (item.remarks) {
+        row.querySelector('.remarks').value = item.remarks;
+      }
+    });
+
+    if (entries.length === 0) addEntryCard();
+    updateCounter();
+
+    (d.missingIds || []).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('needs-fill');
+    });
+
+    const rep = document.getElementById('smartFillReport');
+    const missing = Array.isArray(d.missingFields) ? d.missingFields : [];
+
+    let html = '<b>✓ ফর্ম প্রস্তুত হয়েছে (' + entries.length + 'টি এন্ট্রি বসানো হয়েছে)!</b>';
+    if (missing.length > 0) {
+      html += '<br>অনুগ্রহ করে নিচের বাকি তথ্যগুলো পূরণ / যাচাই করুন:<ul>';
+      missing.forEach(m => { html += '<li>' + escHtml(m) + '</li>'; });
+      html += '</ul>';
+    }
+    const extraRuleNotes = (Array.isArray(d.expandedRuleNotes) ? d.expandedRuleNotes : []).filter(note => !missing.includes(note));
+    if (extraRuleNotes.length > 0) {
+      html += '<br><b>অটো রুল প্রয়োগ নোট:</b><ul>';
+      extraRuleNotes.forEach(note => { html += '<li>' + escHtml(note) + '</li>'; });
+      html += '</ul>';
+    }
+    rep.innerHTML = html;
+    rep.style.display = 'block';
+    rep.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  function showMsg(content, ok, isHtml) {
+    const box = document.getElementById('statusMsg');
+    if (isHtml) box.innerHTML = content;
+    else box.textContent = content;
+    box.className = ok ? 'msg-ok' : 'msg-err';
+    box.style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (!ok) {
+      setTimeout(() => { box.style.display = 'none'; }, 7000);
+    }
   }
 </script>
 </body>
