@@ -226,7 +226,7 @@
 
 <div class="footer-bar">
   <div class="count-text" id="entryCounter">প্রস্তুত এন্ট্রি: 0টি</div>
-  <button type="button" class="submit-btn" id="submitBtn" onclick="submitAll()">Submit &amp; Download 3 PDFs</button>
+  <button type="button" class="submit-btn" id="submitBtn" onclick="submitAll()">Submit &amp; Download 4 PDFs</button>
 </div>
 
 <script>
@@ -1242,7 +1242,7 @@
       const res = await parseJsonResponse(response);
 
       btn.disabled = false;
-      btn.textContent = 'Submit & Download 3 PDFs';
+      btn.textContent = 'Submit &amp; Download 4 PDFs';
       if (res && res.authError) {
         clearSavedStaffPin(res.message || 'ভুল Staff PIN।', true);
         const pinInp = document.getElementById('staffPinInput');
@@ -1268,6 +1268,10 @@
         if (res.comparisonPdfUrl) {
           htmlMsg += '<br><a class="pdf-link-btn" href="' + escHtml(res.comparisonPdfUrl) + '" target="_blank" rel="noopener" style="margin-left:4px;">3. Daily Truck Rate Comparison PDF (Drive)</a>';
         }
+        const billCompUrl = res.billComparisonPdfUrl || res.billComparisonUrl;
+        if (billCompUrl) {
+          htmlMsg += '<br><a class="pdf-link-btn" href="' + escHtml(billCompUrl) + '" target="_blank" rel="noopener" style="margin-left:4px;">4. Bill Comparison PDF (Drive)</a>';
+        }
         showMsg(htmlMsg, true, true);
         const mktBase64 = res.marketPdfBase64 || res.contractorPdfBase64;
         if (mktBase64) {
@@ -1279,6 +1283,10 @@
         }
         if (res.comparisonPdfBase64) {
           setTimeout(() => triggerPdfDownload(res.comparisonPdfBase64, res.comparisonFileName), 1300);
+        }
+        const billCompBase64 = res.billComparisonPdfBase64 || res.billComparisonBase64;
+        if (billCompBase64) {
+          setTimeout(() => triggerPdfDownload(billCompBase64, res.billComparisonFileName || res.billComparisonPdfName || 'Daily_Truck_Bill_Comparison.pdf'), 1950);
         }
         document.querySelectorAll('.needs-fill').forEach(el => el.classList.remove('needs-fill'));
         const tbody = document.getElementById('entriesTbody');
@@ -1296,7 +1304,7 @@
       }
     } catch (err) {
       btn.disabled = false;
-      btn.textContent = 'Submit & Download 3 PDFs';
+      btn.textContent = 'Submit &amp; Download 4 PDFs';
       showMsg('ত্রুটি হয়েছে: ' + (err.message || err), false);
     }
   }
